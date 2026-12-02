@@ -58,7 +58,7 @@ builds tables/cards from them automatically. **No HTML to write or copy.**
 - `bandcamp`: optional array of Bandcamp album ids (the number in the embed code,
   `album=…`). Each id adds an embedded player to the card: the 120px player with
   artwork for a single album, a slim 42px bar per album when there are several
-  (e.g. the Spectral Environment series). Hidden in LIST view.
+  (e.g. the Spectral Environment series). Hidden in the phone-only LIST view.
 - `desc`: escape `"` as `\"` (it's a JS string, not raw HTML).
 - `AWARDS.period`: year only (no month) for consistency with other sections.
 
@@ -95,6 +95,18 @@ jump link in `<nav class="crate-nav">`; to add an entry, copy an
   PUBLICATIONS/AWARDS/INFLUENCES/CONTACTS shown as the shortened
   EDU/PROJ/PUBS/AWRD/INFL/CNTCT to fit — section headers stay full-length
   everywhere.
+- **Section headers** (`.phrase-head`) are text + a rule, not filled bars, so the
+  topbar is the only bright strip on the page: a collapsed section has a thin
+  dim rule and a dim ▶; an open one a bright double rule (a `box-shadow`, so
+  toggling doesn't shift the layout) and a bright ▼; hover brightens both. The
+  sub-sections inside (SOFTWARE, AUDIO…) stay small and dim, which keeps them
+  below the headers. On phones the headers are ~41px tall.
+- **INFLUENCES layout**: the five sub-sections (CODING, VISUALIZING, LISTENING,
+  WISHING, DIGGING) sit in a CSS-columns container (`.inf-groups`: 3 columns on
+  desktop, 2 on tablets, 1 on phones). Each `.inf-group` stays
+  whole and the browser balances the columns, so adding or removing a card
+  rebalances them by itself; to add a sub-section, copy an `.inf-group` block
+  (head + `.samples` container) and add its `renderSampleCards` call.
 - **⌃⌄ ALL** (topbar chip, next to MENU): lit, with the glyph flipped to
   "collapse", while every section is open; unlit with the "expand" glyph
   otherwise. A click opens everything (or closes everything if it's all
@@ -124,9 +136,14 @@ jump link in `<nav class="crate-nav">`; to add an entry, copy an
   loaded only when it comes within ~400px of the viewport (IntersectionObserver).
   Each one is a full third-party page (~20–55 MB of RAM: ≈53 MB for the first
   Bandcamp player, ≈18 MB per extra one), and the section starts collapsed, so
-  embeds in collapsed sections or LIST view never load. To add another embed
+  embeds in collapsed sections or in the phone-only LIST view never load. To add another embed
   there, give it `data-src` too. Script: the "Lazy player embeds" block at the
   end of the last `<script>`.
+- **GRID / LIST toggle**: only in PROJECTS and only on phones (≤640px), where it
+  roughly halves the section's length (≈5600px → ≈3050px at 375px wide); on
+  larger screens it's hidden and the grid is always used (growing past 640px
+  while in LIST switches back to the grid). INFLUENCES has no toggle — its
+  column layout is already shorter than the list.
 - **Player cards**: the three MIXES players sit in an auto-fit grid (3 columns
   on desktop, 2 on tablets with SoundCloud spanning the second row, 1 on
   phones) with equal-height cards and the link pinned to the bottom
@@ -135,7 +152,10 @@ jump link in `<nav class="crate-nav">`; to add an entry, copy an
   "Discography" card at the start of AUDIO. A click on or around a player never
   opens the card's link. MIXES embed heights live in each iframe's inline style
   (hearthis 170, Mixcloud 130 with `hide_artwork=1` so the title isn't
-  clipped, SoundCloud 240); on phones they are forced to 165px.
+  clipped, SoundCloud 240); on phones they are forced to 165px. The SoundCloud
+  widget has no dark theme, so in the dark theme it is inverted with a CSS
+  filter (`.bc-soundcloud`) and asked for a black accent (`color=%23000000`,
+  which the inversion turns white); in the light theme it is left as is.
 - **Cursor**: the pixel arrow replaces the system pointer only while it is
   tracking the mouse (`html.cursor-on`); otherwise — before the first move,
   after leaving/blurring the window — the system pointer stays visible. Embedded

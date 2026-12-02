@@ -492,23 +492,31 @@ body.theme-light #bgCA{ opacity: 0.13; }
 .phrase{
   margin-top: 26px;
 }
+/* Section headers: text + rule, no filled bar, so the topbar is the only bright
+   strip on the page. Collapsed = thin dim rule; open = the rule turns bright and
+   doubles (a box-shadow, so toggling doesn't shift the layout). */
 .phrase-head{
   display:flex;
   align-items:center;
   gap:8px;
-  background: var(--lcd-dim);
-  color: var(--bg);
-  padding: 6px 10px;
+  background: transparent;
+  color: var(--lcd-bright);
+  padding: 8px 2px 8px 0;
+  border-bottom: 1px solid var(--lcd-dim);
   font-family: var(--font-display);
   font-size: 14px;
   letter-spacing:1px;
   font-weight:bold;
   cursor:pointer;
   user-select:none;
-  transition: box-shadow 0.1s;
+  transition: border-color 0.1s, box-shadow 0.1s;
+}
+.phrase:not(.collapsed) > .phrase-head{
+  border-bottom-color: var(--lcd-bright);
+  box-shadow: 0 1px 0 var(--lcd-bright);
 }
 .phrase-head:hover{
-  box-shadow: 0 0 14px rgba(255,255,255,0.35);
+  border-bottom-color: var(--lcd-bright);
 }
 .phrase-head:focus-visible,
 .collapse-header:focus-visible{
@@ -522,8 +530,14 @@ body.theme-light #bgCA{ opacity: 0.13; }
 }
 .collapse-arrow{
   margin-left:auto;
-  transition: transform 0.15s;
-  font-size:12px;
+  color: var(--lcd-dim);
+  transition: transform 0.15s, color 0.1s;
+  font-size:20px;
+  line-height:1;
+}
+.phrase:not(.collapsed) > .phrase-head .collapse-arrow,
+.phrase-head:hover .collapse-arrow{
+  color: var(--lcd-bright);
 }
 .phrase.collapsed .collapse-arrow{
   transform: rotate(-90deg);
@@ -589,6 +603,29 @@ body.theme-light #bgCA{ opacity: 0.13; }
 .subsection-head:first-of-type{
   margin-top: 4px;
 }
+/* INFLUENCES: the five small sub-sections (1, 1, 3, 2 and 1 cards) sit side by
+   side as columns instead of one under the other. Each group stays whole
+   (break-inside); the browser balances the columns. One column on phones and in
+   LIST view, two on tablets. */
+.inf-groups{
+  column-count: 3;
+  column-gap: 12px;
+}
+.inf-groups{ padding-top: 4px; }
+.inf-group{
+  break-inside: avoid;
+  margin-bottom: 18px;
+}
+/* a margin at the top of a column is dropped by the browser, so heads would
+   misalign by 4px between columns: use the container's padding instead */
+.inf-group .subsection-head{ margin-top: 0; }
+@media (min-width:641px) and (max-width:895px){
+  .inf-groups{ column-count: 2; }
+}
+@media (max-width:640px){
+  .inf-groups{ column-count: 1; }
+}
+
 .samples{
   display:grid;
   grid-template-columns: repeat(auto-fill, minmax(260px,1fr));
@@ -647,7 +684,7 @@ body.theme-light #bgCA{ opacity: 0.13; }
 
 /* ===== GRID / LIST VIEW TOGGLE (Projects) ===== */
 .view-toggle{
-  display:flex;
+  display:none;   /* phones only: see the max-width:640px block */
   gap:6px;
   margin: 4px 0 14px;
 }
@@ -785,6 +822,12 @@ body.theme-light #bgCA{ opacity: 0.13; }
   max-width: none;
   margin: 0;
 }
+/* The SoundCloud widget has no dark theme (always white). In the dark theme it is
+   inverted (hue-rotate keeps the artwork hues roughly right), and its accent
+   colour is requested as black (`color=%23000000`) so that the inversion turns
+   the play button / waveform white; in the light theme it is left untouched, where
+   the same black accent reads fine on white. !important beats the inline filter. */
+body:not(.theme-light) .bc-soundcloud{ filter: invert(0.92) hue-rotate(180deg) !important; }
 .tag{
   font-family: var(--font-display);
   font-size:10px;
@@ -847,7 +890,7 @@ footer{
   .header{ padding:14px 12px; }
   .stat{ padding:6px 8px; }
   .stat .v{ font-size:13px; }
-  .phrase-head{ font-size:12px; padding:12px 10px; }   /* ~38px tall: main navigation on phones */
+  .phrase-head{ font-size:12px; padding:10px 2px 10px 0; }   /* ~41px tall: main navigation on phones */
   #wavetable{ height:150px !important; }
   .lj-formula{ font-size:11px; }
   .bc-frame iframe{ height:165px !important; max-width:100% !important; }
@@ -863,6 +906,7 @@ footer{
   .sample-desc{ font-size:12px; line-height:1.45; }
   .tag{ font-size:10px; padding:3px 6px; }
   .sample a{ font-size:11px; display:inline-block; padding:6px 0; }
+  .view-toggle{ display:flex; }
   .view-toggle-btn{ padding:9px 12px; }
   .samples.list-view .sample{
     flex-wrap: wrap;
@@ -1168,8 +1212,8 @@ footer{
     </div>
     <div class="bc-frame" data-link="https://soundcloud.com/antonelse">
       <div class="bc-label">♪ SOUNDCLOUD</div>
-      <iframe title="SoundCloud player — mixes by antonelse" allow="autoplay; encrypted-media; fullscreen" style="border:0; width:100%; height:240px; filter: var(--bc-filter, none);"
-        data-src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/antonelse/sets/mixes&color=%23ffffff&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&visual=false"></iframe>
+      <iframe class="bc-soundcloud" title="SoundCloud player — mixes by antonelse" allow="autoplay; encrypted-media; fullscreen" style="border:0; width:100%; height:240px; filter: var(--bc-filter, none);"
+        data-src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/antonelse/sets/mixes&color=%23000000&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&visual=false"></iframe>
       <div class="bc-link">
         <a href="https://soundcloud.com/antonelse" target="_blank" rel="noopener" style="color:var(--amber); text-decoration:none;">→ all mixes on SoundCloud</a>
       </div>
@@ -1234,29 +1278,38 @@ footer{
     <div class="phrase-head" role="button" tabindex="0" aria-expanded="false"><span class="idx">06</span> /INFLUENCES<span class="collapse-arrow">▾</span></div>
     <div class="phrase-body">
 
-    <div class="view-toggle" role="group" aria-label="Influences view">
-      <span class="view-toggle-btn active" data-view="grid" role="button" tabindex="0" aria-pressed="true">⊞ GRID</span>
-      <span class="view-toggle-btn" data-view="list" role="button" tabindex="0" aria-pressed="false">☰ LIST</span>
-    </div>
 
-      <div class="subsection-head" id="sec-influences-coding">CODING</div>
-      <div class="samples" id="infCodingSamples">
-      </div>
 
-      <div class="subsection-head" id="sec-influences-visualizing">VISUALIZING</div>
-      <div class="samples" id="infVisualizingSamples">
-      </div>
+      <div class="inf-groups">
+        <div class="inf-group">
+          <div class="subsection-head" id="sec-influences-coding">CODING</div>
+          <div class="samples" id="infCodingSamples">
+          </div>
+        </div>
 
-      <div class="subsection-head" id="sec-influences-mixes">LISTENING</div>
-      <div class="samples" id="infListeningSamples">
-      </div>
+        <div class="inf-group">
+          <div class="subsection-head" id="sec-influences-visualizing">VISUALIZING</div>
+          <div class="samples" id="infVisualizingSamples">
+          </div>
+        </div>
 
-      <div class="subsection-head">WISHING</div>
-      <div class="samples" id="infWishingSamples">
-      </div>
+        <div class="inf-group">
+          <div class="subsection-head" id="sec-influences-mixes">LISTENING</div>
+          <div class="samples" id="infListeningSamples">
+          </div>
+        </div>
 
-      <div class="subsection-head" id="sec-influences-digging">DIGGING</div>
-      <div class="samples" id="infDiggingSamples">
+        <div class="inf-group">
+          <div class="subsection-head">WISHING</div>
+          <div class="samples" id="infWishingSamples">
+          </div>
+        </div>
+
+        <div class="inf-group">
+          <div class="subsection-head" id="sec-influences-digging">DIGGING</div>
+          <div class="samples" id="infDiggingSamples">
+          </div>
+        </div>
       </div>
 
     </div>
@@ -1686,6 +1739,9 @@ const SITE_DATA = {
         btn.setAttribute('aria-pressed', String(active));
       });
     };
+    // the toggle only exists on phones: if the width grows past that, back to the grid
+    const phone = window.matchMedia('(max-width:640px)');
+    phone.addEventListener('change', ()=>{ if(!phone.matches) setView('grid'); });
     buttons.forEach(btn=>{
       btn.addEventListener('click', ()=> setView(btn.dataset.view));
       btn.addEventListener('keydown', (e)=>{
@@ -1697,7 +1753,6 @@ const SITE_DATA = {
     });
   }
   initViewToggle('#sec-projects');
-  initViewToggle('#sec-influences');
 
   // ---- Keyboard support for all topbar chip controls (Enter/Space activates) ----
   document.querySelectorAll('.tb-btn').forEach(btn=>{
