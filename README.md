@@ -90,11 +90,14 @@ jump link in `<nav class="crate-nav">`; to add an entry, copy an
   visibility check, so it stays correct even when sections have very
   different heights). Each link has a small inline pixel icon before its
   label (`.nav-ico`, plain SVG, same `currentColor`/crisp-edges style as the
-  favicon bitmaps). On wide screens (≥1320px) it becomes a 108px-wide
-  sidebar fixed to the left of the content, with EDUCATION/PROJECTS/
-  PUBLICATIONS/AWARDS/INFLUENCES/CONTACTS shown as the shortened
-  EDU/PROJ/PUBS/AWRD/INFL/CNTCT to fit — section headers stay full-length
-  everywhere.
+  favicon bitmaps). The menu is a dropdown opened from the MENU chip in the
+  topbar; its links use the short labels EDU/PROJ/PUBS/AWRD/INFL/CNTCT, while
+  the section headers stay full-length.
+- **Page width**: the column (`.screen`) is `clamp(980px, 82vw, 1320px)` — about
+  1050px at a 1280 window, 1180 at 1440, and 1320 from ~1610px up — so big
+  screens use more of their width without the lines getting too long. Below 980
+  it's the full window. The card grids stay at 3 columns on wide screens
+  (every group has 3, 6 or 9 cards, so a 4th column would leave orphans).
 - **Section headers** (`.phrase-head`) are text + a rule, not filled bars, so the
   topbar is the only bright strip on the page: a collapsed section has a thin
   dim rule and a dim ▶; an open one a bright double rule (a `box-shadow`, so

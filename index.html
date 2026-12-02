@@ -177,7 +177,9 @@ body::after{
 }
 
 .screen{
-  max-width: 980px;
+  /* grows with the window (82vw) between 980px and 1320px: ~1050 at 1280, ~1180
+     at 1440, 1320 from ~1610 up. Phones/tablets are below 980 and use 100%. */
+  max-width: clamp(980px, 82vw, 1320px);
   margin: 0 auto;
   padding: 18px 16px 60px;
   /* stacks above the background canvas (#bgCA, z-index 0) */
@@ -631,6 +633,11 @@ body.theme-light #bgCA{ opacity: 0.13; }
   grid-template-columns: repeat(auto-fill, minmax(260px,1fr));
   gap: 12px;
   margin-top: 10px;
+}
+/* On wide screens stay at 3 columns: every group of cards (6, 9, 6…) is a multiple
+   of 3, so auto-fill would turn a wider column into 4 columns with orphans. */
+@media (min-width:1000px){
+  .samples{ grid-template-columns: repeat(3, minmax(0,1fr)); }
 }
 .sample{
   border: 1px solid var(--lcd-dim);
