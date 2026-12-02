@@ -45,12 +45,11 @@ builds tables/cards from them automatically. **No HTML to write or copy.**
 
 | Section | Fields |
 |---|---|
-| `WORK`, `EDUCATION`, `AWARDS` | `role, org, period, desc, note` |
-| `PUBLICATIONS` | `role, url, org, period, desc, note` — `role` links when `url` is set |
-| `PROJECTS.*`, `INFLUENCES.*` | `code, meta, title, desc, tags, linkText, linkUrl, note` |
+| `WORK`, `EDUCATION`, `AWARDS` | `role, org, period, desc` |
+| `PUBLICATIONS` | `role, url, org, period, desc` — `role` links when `url` is set |
+| `PROJECTS.*`, `INFLUENCES.*` | `code, meta, title, desc, tags, linkText, linkUrl` |
 
 - `tags`: optional, omit (or `[]`) for no chips.
-- `note`: optional, the hover synth pitch (any number, or omit for silent).
 - `desc`: escape `"` as `\"` (it's a JS string, not raw HTML).
 - `AWARDS.period`: year only (no month) for consistency with other sections.
 
@@ -87,15 +86,17 @@ jump link in `<nav class="crate-nav">`; to add an entry, copy an
   PUBLICATIONS/AWARDS/INFLUENCES/CONTACTS shown as the shortened
   EDU/PROJ/PUBS/AWRD/INFL/CNTCT to fit — section headers stay full-length
   everywhere.
-- **⌃⌄ ALL** (topbar chip, next to MENU) expands every section on the first
-  click, collapses on the second (click a section header to toggle just
-  that one).
-- **Topbar** is one row on desktop; below ~900px it splits into two rows
-  (MENU/ALL and theme/CRT/REC share a row, PLAY/MUTE gets its own), and
-  below ~360px into three (each zone on its own row) — narrower than that
-  and the two shared-row groups genuinely don't fit side by side. The BPM
-  +/− adjuster is desktop-only below 900px; the current value still shows
-  in the STATS card either way, just not editable from the topbar.
+- **⌃⌄ ALL** (topbar chip, next to MENU): lit, with the glyph flipped to
+  "collapse", while every section is open; unlit with the "expand" glyph
+  otherwise. A click opens everything (or closes everything if it's all
+  already open). Its state is read from the sections themselves, so it also
+  follows header clicks and menu jumps. Click a section header to toggle just
+  that one. MENU is an outlined chip that fills while the dropdown is open;
+  the other chips are filled when on (CRT, and theme when light).
+- **Topbar** has two groups: MENU/ALL on the left, theme/CRT/REC on the
+  right. It stays on a single row from ~340px up (on phones, ≤640px, the
+  decorative REC ■ and its separator are hidden to make that fit); below
+  ~340px the two groups don't fit side by side and wrap onto two rows.
 - **Lissajous** (`LJ`): drag the mouse over the canvas to change the a:b
   ratio; phase drifts slowly on its own for extra shape variety. - After ~60s idle, an ASCII tunnel screensaver kicks in; any input dismisses it.
 - **Generative background**: a `<canvas id="bgCA">` fixed behind the page runs
@@ -115,9 +116,10 @@ jump link in `<nav class="crate-nav">`; to add an entry, copy an
   each is a full third-party page worth ~55 MB of RAM, and the section starts
   collapsed. To add another embed there, give it `data-src` too. Script: the
   "Lazy player embeds" block at the end of the last `<script>`.
-- Top bar **MUTE/SOUND** and **REC ■** aren't what they look like: sound is
-  off by default and just adds synth blips on hover, REC is purely decorative
-  (no actual recording).
+- Top bar **REC ■** is purely decorative (no actual recording). The site has
+  no audio of its own any more (the old PLAY/MUTE/BPM/level-meter tracker
+  controls, hover synth blips and arrow-key row cursor were removed); sound
+  only comes from the embedded players, which are third-party iframes.
 - Footer **"SAVE & EXIT"** is an easter egg (ASCII logo + typed message).
   Next to it, **Attribution**, **Privacy** and **CV** link to their
   standalone files/pages.

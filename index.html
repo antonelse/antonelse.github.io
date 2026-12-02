@@ -217,11 +217,12 @@ body::after{
   row-gap: 6px;
 }
 .topbar-controls{
-  display:grid;
-  grid-template-columns: auto 1fr auto;
+  display:flex;
+  flex-wrap:wrap;
   align-items:center;
+  justify-content:space-between;
   width:100%;
-  gap:10px;
+  gap:8px 10px;
 }
 .tb-zone{
   display:flex;
@@ -231,8 +232,7 @@ body::after{
   row-gap:6px;
 }
 .tb-zone-left{ justify-content:flex-start; }
-.tb-zone-center{ justify-content:center; }
-.tb-zone-right{ justify-content:flex-end; }
+.tb-zone-right{ justify-content:flex-end; margin-left:auto; }
 .topbar .blink{
   animation: blink 1s steps(1) infinite;
 }
@@ -252,6 +252,7 @@ body::after{
   user-select:none;
   padding: 3px 8px;
   border: 1px solid transparent;
+  border-color: color-mix(in srgb, var(--topbar-text) 35%, transparent);
   border-radius: 2px;
   transition: background 0.1s, border-color 0.1s, opacity 0.1s;
   opacity:0.75;
@@ -267,46 +268,14 @@ body::after{
 }
 .tb-btn.is-active{
   background: var(--topbar-text);
+  border-color: var(--topbar-text);
   color: var(--lcd);
   opacity:1;
-}
-.tb-btn.tb-step{
-  padding: 3px 9px;
-  font-weight:bold;
-}
-.tb-bpm{
-  border: 1px solid var(--topbar-text);
-  border-radius: 2px;
-  padding: 0 2px;
-  opacity:0.85;
-}
-.tb-bpm-val{
-  padding: 0 4px;
-  min-width: 54px;
-  text-align:center;
 }
 .tb-rec{
   margin-left:2px;
   opacity:0.85;
 }
-.vu-meter{
-  display:flex;
-  align-items:flex-end;
-  gap:2px;
-  height:13px;
-  padding: 0 2px;
-}
-.vu-seg{
-  width:3px;
-  height:100%;
-  background: var(--topbar-text);
-  opacity:0.18;
-  border-radius:1px;
-  transition: opacity 0.05s linear;
-}
-.vu-seg.lit{ opacity:0.95; }
-.vu-seg:nth-child(5).lit, .vu-seg:nth-child(6).lit{ background: #ff5050; }
-
 /* ===== NAV MENU: hamburger + dropdown, lives in the topbar ===== */
 .navtrigger{
   position: relative;
@@ -316,9 +285,9 @@ body::after{
   display:flex;
   align-items:center;
   gap:8px;
-  background: var(--topbar-text);
+  background: transparent;
   border: 1px solid var(--topbar-text);
-  color: var(--lcd);
+  color: var(--topbar-text);
   font-family: var(--font-display);
   font-size:12px;
   font-weight:bold;
@@ -326,10 +295,14 @@ body::after{
   padding: 4px 10px;
   border-radius:2px;
   cursor:pointer;
-  transition: opacity 0.1s;
+  transition: background 0.1s, color 0.1s;
 }
 .nav-hamburger:hover, .nav-hamburger:focus-visible{
-  opacity:0.85;
+  background: color-mix(in srgb, var(--topbar-text) 12%, transparent);
+}
+.navtrigger.open .nav-hamburger{
+  background: var(--topbar-text);
+  color: var(--lcd);
 }
 .ham-icon{
   display:flex;
@@ -396,8 +369,9 @@ body::after{
 .nav-ico{ width:14px; height:14px; flex-shrink:0; }
 .nav-ico svg{ width:100%; height:100%; display:block; }
 .tb-collapse-all{ display:inline-flex; align-items:center; gap:5px; }
-.tb-collapse-all .nav-ico svg{ transition: transform 0.15s; }
-.tb-collapse-all.is-active .nav-ico svg{ transform: rotate(180deg); }
+.tb-collapse-all .ico-collapse{ display:none; }
+.tb-collapse-all.is-active .ico-expand{ display:none; }
+.tb-collapse-all.is-active .ico-collapse{ display:inline; }
 .lj-formula{ text-align:center; margin-top:8px; font-size:13px; letter-spacing:1px; }
 
 /* ===== HEADER / SONG NAME ===== */
@@ -491,10 +465,10 @@ body::after{
   }
 }
 
-/* ===== SONG STATS BAR (mimics tracker top status: BPM, playback pos etc) ===== */
+/* ===== STATS BAR ===== */
 .stats{
   display:grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 1px;
   margin-top: 14px;
   border: 1px solid var(--lcd-dim);
@@ -584,17 +558,6 @@ body::after{
 .tracker tbody tr{
   cursor:pointer;
   transition: background 0.05s;
-}
-.tracker tbody tr.playhead td{
-  background: var(--lcd-dim);
-  color: var(--bg);
-}
-.tracker tbody tr.playhead .step-num,
-.tracker tbody tr.playhead .role,
-.tracker tbody tr.playhead .org,
-.tracker tbody tr.playhead .period,
-.tracker tbody tr.playhead .desc{
-  color: var(--bg);
 }
 .step-num{
   font-family: var(--font-display);
@@ -844,16 +807,6 @@ footer{
   color: var(--lcd-dim);
 }
 
-/* topbar: stack the three zones before the single-line layout has room
-   (narrower than this, "auto 1fr auto" starts wrapping mid-content) */
-@media (max-width:900px){
-  .topbar-controls{ grid-template-columns:1fr; row-gap:8px; }
-  .tb-zone-left, .tb-zone-center, .tb-zone-right{ justify-content:flex-start; }
-  /* BPM adjuster is desktop-only below this width: the heaviest chunk of
-     the center zone, and the value is still visible in the STATS card */
-  .tb-zone-center .tb-sep, .tb-bpm{ display:none; }
-}
-
 /* mobile */
 @media (max-width:640px){
   .screen{ padding: 12px 10px 40px; }
@@ -862,16 +815,13 @@ footer{
   .title-big{ font-size:22px; }
   .subtitle{ font-size:12px; }
   .topbar{ font-size:11px; letter-spacing:0.5px; padding:8px 8px; }
-  .topbar-controls{ grid-template-columns:1fr; row-gap:6px !important; font-size:11px; }
-  .tb-zone-left, .tb-zone-center, .tb-zone-right{ justify-content:flex-start; }
+  .topbar-controls{ gap:6px 8px; font-size:11px; }
   .tb-zone{ gap:6px; row-gap:6px; }
   .tb-group{ gap:4px; }
-  .vu-meter{ display:none; }
-  .tb-bpm-val{ min-width:auto; padding:0 2px; }
-  .tb-sep{ margin:0 -2px; }
+  /* REC ■ is decorative: dropping it (and its separator) keeps the sticky bar
+     on a single row from ~340px up instead of two */
+  .tb-sep, .tb-rec{ display:none; }
   .header{ padding:14px 12px; }
-  .stats{ grid-template-columns: repeat(2,1fr); }
-  .stat:nth-child(2){ border-right:none; }
   .stat{ padding:6px 8px; }
   .stat .v{ font-size:13px; }
   .phrase-head{ font-size:11px; padding:4px 8px; }
@@ -923,25 +873,14 @@ footer{
   .topbar-controls span[id]{ padding: 2px 4px; }
 }
 
-/* below 360px, left+right (MENU/ALL + theme/CRT/REC) no longer both fit on
-   one row at once — keep the plain 3-row stack from the block above.
-   From 360px up there's room to pair them and drop to 2 rows: left+right
-   share a row (auto-margin pushes right to the far end), center wraps
-   onto its own full-width row below. */
-@media (min-width:360px) and (max-width:900px){
-  .topbar-controls{
-    display:flex;
-    flex-wrap:wrap;
-    row-gap:8px;
-  }
-  .tb-zone-left{ order:1; }
-  .tb-zone-right{ order:2; margin-left:auto; justify-content:flex-end; }
-  .tb-zone-center{ order:3; flex-basis:100%; justify-content:flex-start; }
+/* below ~340px MENU/ALL and theme/CRT no longer fit on one row: they wrap,
+   and the second group goes back to the left instead of hugging the right edge */
+@media (max-width:339px){
+  .tb-zone-right{ margin-left:0; justify-content:flex-start; }
 }
 
 @media (max-width:400px){
   .title-big{ font-size:19px; }
-  .stats{ grid-template-columns: 1fr 1fr; }
 }.avatar-pixel{
   transition: none;
   image-rendering: pixelated;
@@ -1043,24 +982,8 @@ footer{
             <a href="#sec-contact" data-target="sec-contact" role="menuitem"><span class="nav-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="miter" shape-rendering="crispEdges"><rect x="1" y="3" width="14" height="10"/><path d="M1,3 l7,6 l7,-6"/></svg></span>CNTCT</a>
           </nav>
         </span>
-        <span id="collapseAllBtn" class="tb-btn tb-collapse-all" role="button" tabindex="0" aria-pressed="false" title="Collapse/expand all sections">
-          <span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="miter" shape-rendering="crispEdges"><polyline points="4,6 8,2 12,6"/><polyline points="4,10 8,14 12,10"/></svg></span><span class="collapse-label">ALL</span>
-        </span>
-      </span>
-
-      <span class="tb-zone tb-zone-center">
-        <span class="tb-group">
-          <span id="playBtn" class="tb-btn" role="button" tabindex="0" aria-pressed="false" title="Play/stop the note sequence">▶ PLAY</span>
-          <span id="muteBtn" class="tb-btn" role="button" tabindex="0" aria-pressed="false" title="Toggle sound on/off">✕ MUTE</span>
-          <span id="vuMeter" class="vu-meter" title="Audio level" aria-hidden="true">
-            <span class="vu-seg"></span><span class="vu-seg"></span><span class="vu-seg"></span><span class="vu-seg"></span><span class="vu-seg"></span><span class="vu-seg"></span>
-          </span>
-        </span>
-        <span class="tb-sep">│</span>
-        <span class="tb-group tb-bpm">
-          <span id="bpmDown" class="tb-btn tb-step" role="button" tabindex="0" title="Decrease BPM">−</span>
-          <span class="tb-bpm-val"><span id="bpmVal">180</span> BPM</span>
-          <span id="bpmUp" class="tb-btn tb-step" role="button" tabindex="0" title="Increase BPM">+</span>
+        <span id="collapseAllBtn" class="tb-btn tb-collapse-all" role="button" tabindex="0" aria-pressed="false" title="Expand all sections">
+          <span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="miter" shape-rendering="crispEdges"><line x1="3" y1="8" x2="13" y2="8"/><g class="ico-expand"><polyline points="4,5 8,1.5 12,5"/><polyline points="4,11 8,14.5 12,11"/></g><g class="ico-collapse"><polyline points="4,1.5 8,5 12,1.5"/><polyline points="4,14.5 8,11 12,14.5"/></g></svg></span><span class="collapse-label">ALL</span>
         </span>
       </span>
 
@@ -1099,7 +1022,6 @@ footer{
   <div class="stats">
     <div class="stat"><div class="k">STACK</div><div class="v">AI/AUDIO</div></div>
     <div class="stat"><div class="k">YRS_EXP</div><div class="v">05</div></div>
-    <div class="stat"><div class="k">BPM</div><div class="v" id="bpmStatVal">180</div></div>
     <div class="stat"><div class="k">STATUS</div><div class="v">ON AIR</div></div>
   </div>
 
@@ -1170,7 +1092,7 @@ footer{
 
     <!-- AUDIO subsection: album + mixes -->
     <div class="subsection-head" id="sec-audio">AUDIO</div>
-    <div class="bc-frame" data-note="230" data-link="https://antonelse.bandcamp.com/">
+    <div class="bc-frame" data-link="https://antonelse.bandcamp.com/">
       <div class="bc-label">♪ BANDCAMP — DISCOGRAPHY</div>
       <iframe title="Bandcamp player — sequenze" allow="autoplay; encrypted-media; fullscreen" style="border:0; width:100%; max-width:350px; height:165px; filter: var(--bc-filter, none); margin:0 auto;"
         data-src="https://bandcamp.com/EmbeddedPlayer/album=3225209048/size=large/bgcol=141414/linkcol=ffffff/tracklist=false/artwork=small/"></iframe>
@@ -1183,7 +1105,7 @@ footer{
 
     <div class="subsection-head" id="sec-mixes">MIXES</div>
     <div class="bc-grid">
-    <div class="bc-frame" data-note="180" data-link="https://hearthis.at/antonelse/">
+    <div class="bc-frame" data-link="https://hearthis.at/antonelse/">
       <div class="bc-label">♪ HEARTHIS.AT</div>
       <iframe title="hearthis.at player" allow="autoplay; encrypted-media; fullscreen" style="border:0; width:100%; height:170px; filter: var(--bc-filter, none);"
         data-src="https://hearthis.at/antonelse/embed/?hcolor=&color=&style=2&sub_domain=hearthis.at&auto_play=0&background=141414"></iframe>
@@ -1191,7 +1113,7 @@ footer{
         <a href="https://hearthis.at/antonelse/" target="_blank" rel="noopener" style="color:var(--amber); text-decoration:none;">→ all mixes on hearthis.at</a>
       </div>
     </div>
-    <div class="bc-frame" data-note="180" data-link="https://www.mixcloud.com/antonelse/">
+    <div class="bc-frame" data-link="https://www.mixcloud.com/antonelse/">
       <div class="bc-label">♪ MIXCLOUD</div>
       <iframe title="Mixcloud player" allow="autoplay; encrypted-media; fullscreen" style="border:0; width:100%; height:180px; filter: var(--bc-filter, none);"
         data-src="https://www.mixcloud.com/widget/iframe/?hide_cover=1&light=0&feed=%2Fantonelse%2F"></iframe>
@@ -1199,7 +1121,7 @@ footer{
         <a href="https://www.mixcloud.com/antonelse/" target="_blank" rel="noopener" style="color:var(--amber); text-decoration:none;">→ all mixes on Mixcloud</a>
       </div>
     </div>
-    <div class="bc-frame" data-note="180" data-link="https://soundcloud.com/antonelse">
+    <div class="bc-frame" data-link="https://soundcloud.com/antonelse">
       <div class="bc-label">♪ SOUNDCLOUD</div>
       <iframe title="SoundCloud player — mixes by antonelse" allow="autoplay; encrypted-media; fullscreen" style="border:0; width:100%; height:300px; filter: var(--bc-filter, none);"
         data-src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/antonelse/sets/mixes&color=%23ffffff&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&visual=false"></iframe>
@@ -1334,125 +1256,121 @@ footer{
 // project cards automatically, in the order given here.
 //
 // Field reference:
-//   WORK / EDUCATION / AWARDS  -> { role, org, period, desc, note }
-//   PUBLICATIONS               -> { role, url, org, period, desc, note }
+//   WORK / EDUCATION / AWARDS  -> { role, org, period, desc }
+//   PUBLICATIONS               -> { role, url, org, period, desc }
 //     (role becomes a clickable link when `url` is set; `desc` holds the
 //     author list for this table, reusing the same "desc" column as WORK)
-//   PROJECTS.* / INFLUENCES.*  -> { code, meta, title, desc, tags, linkText, linkUrl, note }
-//     (tags is optional — omit or use [] for cards with no tag chips;
-//     note is optional — omit it for cards that shouldn't play a synth
-//     blip on hover, e.g. items with no strong "sound" association)
+//   PROJECTS.* / INFLUENCES.*  -> { code, meta, title, desc, tags, linkText, linkUrl }
+//     (tags is optional — omit or use [] for cards with no tag chips)
 //
-// `note` is a synth pitch value (roughly 40–500) used only for the hover
-// blip sound. It has no visual effect — pick any number, or omit it.
 // ============================================================================
 
 const SITE_DATA = {
 
   WORK: [
-    { role: "Engineer", org: "Musixmatch", period: "2025-now", note: 220,
+    { role: "Engineer", org: "Musixmatch", period: "2025-now",
       desc: "Design and develop lyrics and audio analysis tools — Fingerprint (Sentinel, copyright detection) and Transcription APIs" },
-    { role: "Teaching Assistant", org: "Politecnico di Milano", period: "2024-2025", note: 210,
+    { role: "Teaching Assistant", org: "Politecnico di Milano", period: "2024-2025",
       desc: "M.Sc. course \"Computer Music: Languages and Systems\" — SuperCollider, JUCE, algorithmic composition, live coding. Co-examiner Spring 2024 & 2025" },
-    { role: "Research Intern", org: "Arianet s.r.l", period: "2023-2024", note: 190,
+    { role: "Research Intern", org: "Arianet s.r.l", period: "2023-2024",
       desc: "Graph-based pollutant forecasting and sparse gas emission downscaling" },
-    { role: "Radio DJ", org: "Fritto FM", period: "2023-2024", note: 164,
+    { role: "Radio DJ", org: "Fritto FM", period: "2023-2024",
       desc: "Radio DJ and music selection curator" },
-    { role: "Professor / Visiting Professor", org: "CPM Music Institute", period: "2022-2025", note: 200,
+    { role: "Professor / Visiting Professor", org: "CPM Music Institute", period: "2022-2025",
       desc: "Fundamentals of Electronics for the AFAM Pro Audio Engineer degree, A.Y. 2022/23 through 2024/25" },
-    { role: "Disk Jockey", org: "INBEATWIN STUDIO", period: "2022-2023", note: 156,
+    { role: "Disk Jockey", org: "INBEATWIN STUDIO", period: "2022-2023",
       desc: "DJ and music selection curator" },
-    { role: "PhD Candidate", org: "Politecnico di Milano — ISPL", period: "2021-2025", note: 180,
+    { role: "PhD Candidate", org: "Politecnico di Milano — ISPL", period: "2021-2025",
       desc: "Image super-resolution, spatiotemporal forecasting, multimedia signal processing and audio forensics at the Image and Sound Processing Lab. Peer reviewer for signal processing conferences/journals; IT team member on the lab's computing infrastructure" },
-    { role: "Member & Coordinator", org: "analogpolimi", period: "2019-2025", note: 172,
+    { role: "Member & Coordinator", org: "analogpolimi", period: "2019-2025",
       desc: "Community-driven analog photography collective powered by PoliMi students — team member and workshop coordinator" },
-    { role: "Radio DJ / Host", org: "RadioCULT", period: "2018-2019", note: 140,
+    { role: "Radio DJ / Host", org: "RadioCULT", period: "2018-2019",
       desc: "Host and radio DJ of the program \"HZZØ\"; music selection curator" },
-    { role: "Radio DJ", org: "NSV Worldwide", period: "2017", note: 132,
+    { role: "Radio DJ", org: "NSV Worldwide", period: "2017",
       desc: "Radio DJ and music selection curator" },
-    { role: "Event Coordinator", org: "Amegao", period: "2015-2018", note: 124,
+    { role: "Event Coordinator", org: "Amegao", period: "2015-2018",
       desc: "Event coordination, audio technician, DJ" },
-    { role: "Freelance Musician", org: "Freelance", period: "2013-now", note: 148,
+    { role: "Freelance Musician", org: "Freelance", period: "2013-now",
       desc: "Drummer for several bands, electronic music producer, cajon player, field recordings, live coding, deejaying" },
   ],
 
   EDUCATION: [
-    { role: "360 – Immersive Sound Masterclass", org: "Music Innovation Hub × SAE Institute Milano", period: "2026", note: 160,
+    { role: "360 – Immersive Sound Masterclass", org: "Music Innovation Hub × SAE Institute Milano", period: "2026",
       desc: "Selected through a national open call (10 artists under 35). Intensive training in immersive sound production, live spatial performance and site-specific sound installation. Concluded with a group project presented at Linecheck Music Meeting & Festival." },
-    { role: "Ph.D. in Information Technology", org: "Politecnico di Milano", period: "2021-2025", note: 150,
+    { role: "Ph.D. in Information Technology", org: "Politecnico di Milano", period: "2021-2025",
       desc: "Telecommunications Area. Supervisor: Prof. Paolo Bestagini. Graph-based forecasting, image super-resolution, multimedia signal processing, audio forensics" },
-    { role: "M.Sc. in Music and Acoustic Engineering", org: "Politecnico di Milano", period: "2019-2021", note: 140,
+    { role: "M.Sc. in Music and Acoustic Engineering", org: "Politecnico di Milano", period: "2019-2021",
       desc: "Audio signal processing, audio/video coding, psychoacoustics, acoustics, electroacoustics, sound synthesis, spatial audio, machine and deep learning" },
-    { role: "B.Sc.Eng. in Electronics Engineering", org: "Università degli Studi di Perugia", period: "2014-2018", note: 130,
+    { role: "B.Sc.Eng. in Electronics Engineering", org: "Università degli Studi di Perugia", period: "2014-2018",
       desc: "Signals and systems theory, probability and statistics, fundamentals of electronics, electromagnetic fields, radio-frequency engineering, computer architecture" },
-    { role: "High School Diploma", org: "ITCG Ruggero Bonghi", period: "2009-2014", note: 120,
+    { role: "High School Diploma", org: "ITCG Ruggero Bonghi", period: "2009-2014",
       desc: "Construction Management" },
   ],
 
   PUBLICATIONS: [
     { role: "Development of a Framework to Enhance BVOC Imaging", url: "https://hdl.handle.net/10589/237338",
-      org: "Ph.D. Thesis, Politecnico di Milano", period: "2025", note: 130, desc: "Giganti, A" },
+      org: "Ph.D. Thesis, Politecnico di Milano", period: "2025", desc: "Giganti, A" },
     { role: "Leveraging Land Cover Priors for Isoprene Emission Super-Resolution", url: "https://doi.org/10.3390/rs17101715",
-      org: "MDPI Remote Sensing", period: "2025", note: 140, desc: "Ummerle, C., Giganti, A., Mandelli, S., et al" },
+      org: "MDPI Remote Sensing", period: "2025", desc: "Ummerle, C., Giganti, A., Mandelli, S., et al" },
     { role: "Unveiling Nature's Secrets: Deep Learning for Enhanced Biogenic Emission Resolution", url: "https://doi.org/10.1016/j.sctalk.2025.100433",
-      org: "Elsevier — Science Talks", period: "2025", note: 150, desc: "Giganti, A" },
+      org: "Elsevier — Science Talks", period: "2025", desc: "Giganti, A" },
     { role: "POLIPHONE: A Dataset for Smartphone Model Identification From Audio Recordings", url: "https://ieeexplore.ieee.org/document/10902157",
-      org: "IEEE Access", period: "2025", note: 160, desc: "Salvi, D., Leonzio D. U., Giganti, A., et al" },
+      org: "IEEE Access", period: "2025", desc: "Salvi, D., Leonzio D. U., Giganti, A., et al" },
     { role: "Learn from Simulations, Adapt to Observations: Super-Resolution of Isoprene Emissions via Unpaired Domain-Adaptation", url: "https://doi.org/10.3390/rs16213963",
-      org: "MDPI Remote Sensing", period: "2024", note: 170, desc: "Giganti, A., Mandelli, S., Bestagini, P., Tubaro, S" },
+      org: "MDPI Remote Sensing", period: "2024", desc: "Giganti, A., Mandelli, S., Bestagini, P., Tubaro, S" },
     { role: "Back to the Future: GNN-Based NO2 Forecasting Via Future Covariates", url: "https://ieeexplore.ieee.org/document/10642608",
-      org: "IEEE IGARSS 2024", period: "2024", note: 180, desc: "Giganti, A., Mandelli, S., Bestagini, P., et al" },
+      org: "IEEE IGARSS 2024", period: "2024", desc: "Giganti, A., Mandelli, S., Bestagini, P., et al" },
     { role: "BREATHE — Boosting Resilience and Environmental Accuracy of Terrestrial BVOC Emissions Through AI-Enhanced High-Resolution Estimation", url: "https://doi.org/10.1016/j.sctalk.2024.100311",
-      org: "Elsevier — Science Talks", period: "2024", note: 190, desc: "Giganti, A" },
+      org: "Elsevier — Science Talks", period: "2024", desc: "Giganti, A" },
     { role: "Super-Resolution of BVOC Emission Maps Via Domain Adaptation", url: "https://ieeexplore.ieee.org/document/10281779",
-      org: "IEEE IGARSS 2023", period: "2023", note: 200, desc: "Giganti, A., Mandelli, S., Bestagini, P., et al" },
+      org: "IEEE IGARSS 2023", period: "2023", desc: "Giganti, A., Mandelli, S., Bestagini, P., et al" },
     { role: "Multi-BVOC Super-Resolution Exploiting Compounds Inter-Connection", url: "https://ieeexplore.ieee.org/document/10290089",
-      org: "EURASIP EUSIPCO 2023", period: "2023", note: 210, desc: "Giganti, A., Mandelli, S., Bestagini, P., et al" },
+      org: "EURASIP EUSIPCO 2023", period: "2023", desc: "Giganti, A., Mandelli, S., Bestagini, P., et al" },
     { role: "Super-Resolution of BVOC Maps by Adapting Deep Learning Methods", url: "https://ieeexplore.ieee.org/document/10223169",
-      org: "IEEE ICIP 2023", period: "2023", note: 220, desc: "Giganti, A., Mandelli, S., Bestagini, P., et al" },
+      org: "IEEE ICIP 2023", period: "2023", desc: "Giganti, A., Mandelli, S., Bestagini, P., et al" },
     { role: "Speaker-Independent Microphone Identification in Noisy Conditions", url: "https://ieeexplore.ieee.org/document/9909800",
-      org: "EURASIP EUSIPCO 2022", period: "2022", note: 230, desc: "Giganti, A., Cuccovillo, L., Bestagini, P., et al" },
+      org: "EURASIP EUSIPCO 2022", period: "2022", desc: "Giganti, A., Cuccovillo, L., Bestagini, P., et al" },
     { role: "Spectral Denoising for Microphone Classification", url: "https://dl.acm.org/doi/10.1145/3512732.3533586",
-      org: "ACM ICMR 2022", period: "2022", note: 240, desc: "Cuccovillo, L., Giganti, A., Bestagini, P., et al" },
+      org: "ACM ICMR 2022", period: "2022", desc: "Cuccovillo, L., Giganti, A., Bestagini, P., et al" },
     { role: "From Words to Sound: Neural Audio Synthesis of Guitar Sounds with Timbral Descriptors", url: "https://zenodo.org/records/7088416",
-      org: "AIMC 2022", period: "2022", note: 250, desc: "The Sound of AI (incl. Giganti, A.)" },
+      org: "AIMC 2022", period: "2022", desc: "The Sound of AI (incl. Giganti, A.)" },
     { role: "Speaker-Independent Microphone Identification via Blind Channel Estimation in Noisy Conditions", url: "https://www.politesi.polimi.it/handle/10589/179420",
-      org: "M.Sc. Thesis, Politecnico di Milano", period: "2021", note: 260, desc: "Giganti, A" },
+      org: "M.Sc. Thesis, Politecnico di Milano", period: "2021", desc: "Giganti, A" },
   ],
 
   AWARDS: [
-    { role: "EURASIP EUSIPCO 3MT 2024 — Top 10 Finalist", org: "EURASIP", period: "2024", note: 300,
+    { role: "EURASIP EUSIPCO 3MT 2024 — Top 10 Finalist", org: "EURASIP", period: "2024",
       desc: "Selected as one of the 10 finalists of the \"3-Minute Thesis\" competition at EUSIPCO 2024, Lyon, France" },
-    { role: "IDEA Professional Development Microgrant — IGARSS 2024", org: "IEEE-GRSS", period: "2024", note: 290,
+    { role: "IDEA Professional Development Microgrant — IGARSS 2024", org: "IEEE-GRSS", period: "2024",
       desc: "IEEE-GRSS Inspire, Develop, Empower, Advance Microgrant Program, supporting access to professional development and research opportunities" },
-    { role: "IEEE M2GARSS 3MT 2024 — 1st Place", org: "IEEE-GRSS", period: "2024", note: 280,
+    { role: "IEEE M2GARSS 3MT 2024 — 1st Place", org: "IEEE-GRSS", period: "2024",
       desc: "1st place at the \"3-Minute Thesis\" competition of the M2GARSS 2024 conference, Oran, Algeria" },
-    { role: "SAIE 2nd Photo Contest — Top 20 Finalist", org: "SAIE", period: "2023", note: 270,
+    { role: "SAIE 2nd Photo Contest — Top 20 Finalist", org: "SAIE", period: "2023",
       desc: "Photo selected among the top 20 finalists — \"Il bello delle Infrastrutture – Ponti e Viadotti\", SAIE exhibition, Bari" },
-    { role: "IEEE IGARSS 3MT 2023 — Top 10 Finalist", org: "IEEE-GRSS", period: "2023", note: 260,
+    { role: "IEEE IGARSS 3MT 2023 — Top 10 Finalist", org: "IEEE-GRSS", period: "2023",
       desc: "Selected as one of the 10 finalists of the \"3-Minute Thesis\" competition at IGARSS 2023, Pasadena, CA, USA" },
-    { role: "Scholarship AY 2019/20", org: "INPS", period: "2022", note: 250,
+    { role: "Scholarship AY 2019/20", org: "INPS", period: "2022",
       desc: "Financial aid for students enrolled in bachelor's/master's programs, awarded on academic merit" },
-    { role: "Scholarship AY 2018/19", org: "INPS", period: "2021", note: 240,
+    { role: "Scholarship AY 2018/19", org: "INPS", period: "2021",
       desc: "Financial aid for students enrolled in bachelor's/master's programs, awarded on academic merit" },
   ],
 
   PROJECTS: {
 
     SOFTWARE: [
-      { code: "SMPL_06", meta: "2026", title: "AnDrone.io", note: 300,
+      { code: "SMPL_06", meta: "2026", title: "AnDrone.io",
         desc: "DIY drone synth on the Ksoloti board",
         tags: ["dsp", "midi", "hardware"],
         linkText: "→ view on GitHub", linkUrl: "https://github.com/antonelse/MIDI-mappings-ae/blob/main/axoloti_drone-evolution_uc33e/GUIDE.md" },
-      { code: "SMPL_05", meta: "2022–25", title: "Super-Resolution of BVOC Emissions", note: 330,
+      { code: "SMPL_05", meta: "2022–25", title: "Super-Resolution of BVOC Emissions",
         desc: "Deep-learning super-resolution of emission maps",
         tags: ["pytorch", "remote-sensing", "super-resolution"],
         linkText: "→ view on GitHub", linkUrl: "https://github.com/polimi-ispl/sr-bvoc" },
-      { code: "SMPL_04", meta: "2024", title: "MAGCRN", note: 392,
+      { code: "SMPL_04", meta: "2024", title: "MAGCRN",
         desc: "Graph neural network forecasting NO2",
         tags: ["gnn", "forecasting", "pytorch"],
         linkText: "→ view on GitHub", linkUrl: "https://github.com/polimi-ispl/MAGCRN" },
-      { code: "SMPL_03", meta: "2020–21", title: "co²des", note: 440,
+      { code: "SMPL_03", meta: "2020–21", title: "co²des",
         desc: "Live coding where the audience shapes the sound",
         tags: ["live-coding", "webapp"],
         linkText: "→ view on GitHub", linkUrl: "https://github.com/antonelse/co2des" },
@@ -1460,26 +1378,26 @@ const SITE_DATA = {
         desc: "Arduino shutter trigger for analog cameras",
         tags: ["arduino", "analog-photography"],
         linkText: "→ link coming soon", linkUrl: "#" },
-      { code: "SMPL_01", meta: "2020", title: "toneZ", note: 410,
+      { code: "SMPL_01", meta: "2020", title: "toneZ",
         desc: "Browser tonnetz viewer",
         tags: ["p5.js", "tone.js"],
         linkText: "→ view on GitHub", linkUrl: "https://github.com/LoreTalone/toneZ/blob/master/README.md" },
     ],
 
     AUDIO: [
-      { code: "AUD_07", meta: "2026", title: "somewhen", note: 230,
+      { code: "AUD_07", meta: "2026", title: "somewhen",
         desc: "Nine-track live album, one take, no overdubs",
         tags: ["dark-ambient", "drone", "improvisation"],
         linkText: "→ listen on Bandcamp", linkUrl: "https://antonelse.bandcamp.com/album/somewhen" },
-      { code: "AUD_06", meta: "2026", title: "Attrito", note: 220,
+      { code: "AUD_06", meta: "2026", title: "Attrito",
         desc: "Immersive Ambisonics installation driven by visitors' motion",
         tags: ["ambisonics", "installation"],
         linkText: "→ view on Linecheck", linkUrl: "https://www.linecheck.it/meeting/program/360-a-spatial-sound-installation-attrito-supported-by-siae-per-chi-crea/" },
-      { code: "AUD_05", meta: "2026", title: "live from giardino", note: 210,
+      { code: "AUD_05", meta: "2026", title: "live from giardino",
         desc: "Live album with AnDrone.io",
         tags: ["androne.io", "live", "drone-synth"],
         linkText: "→ listen on Bandcamp", linkUrl: "https://antonelse.bandcamp.com/album/live-from-giardino" },
-      { code: "AUD_04", meta: "2022", title: "PARADISO", note: 200,
+      { code: "AUD_04", meta: "2022", title: "PARADISO",
         desc: "Site-specific event in a garden, a year apart",
         tags: ["site-specific", "performance"],
         linkText: "→ Giardino Villa Cappuccini on Instagram", linkUrl: "https://www.instagram.com/giardinovillacappuccini/" },
@@ -1487,53 +1405,53 @@ const SITE_DATA = {
         desc: "Drum/synth kits for Elektron MachineDrum",
         tags: ["elektron", "sound-design"],
         linkText: "→ github.com/antonelse/MD-SPSI-MKII-ae", linkUrl: "https://github.com/antonelse/MD-SPSI-MKII-ae" },
-      { code: "AUD_02", meta: "2021", title: "sequenze", note: 230,
+      { code: "AUD_02", meta: "2021", title: "sequenze",
         desc: "Ten live microKorg cuts, no overdubs",
         tags: ["microkorg", "live", "no-overdub"],
         linkText: "→ listen on Bandcamp", linkUrl: "https://antonelse.bandcamp.com/album/sequenze" },
-      { code: "AUD_01", meta: "2019–20", title: "Spectral Environment Album Series", note: 220,
+      { code: "AUD_01", meta: "2019–20", title: "Spectral Environment Album Series",
         desc: "Three volumes of ambient textures",
         tags: ["modular-synthesis", "ambient"],
         linkText: "→ listen on Bandcamp", linkUrl: "https://antonelse.bandcamp.com/album/spectral-environment-iii" },
     ],
 
     MIXES: [
-      { code: "MIX_03", meta: "2020", title: "COVID-19 Mixtapes", note: 180,
+      { code: "MIX_03", meta: "2020", title: "COVID-19 Mixtapes",
         desc: "Live-streamed lockdown DJ sessions with friends",
         tags: ["live-stream", "dj-set"],
         linkText: "→ listen on Mixcloud", linkUrl: "https://www.mixcloud.com/antonelse/playlists/covid-19-mixtapes-%E3%83%84-%E3%83%84-%E3%83%84/" },
-      { code: "MIX_02", meta: "2019", title: "HZZØ x RadioCULT", note: 180,
+      { code: "MIX_02", meta: "2019", title: "HZZØ x RadioCULT",
         desc: "Monthly best-of mixtape for HZZØ",
         tags: ["radio", "dj-set"],
         linkText: "→ listen on Mixcloud", linkUrl: "https://www.mixcloud.com/antonelse/playlists/hzz%C3%B8-x-radiocult-mixtapes-%E3%83%84-%E3%83%84-%E3%83%84/" },
-      { code: "MIX_01", meta: "2017", title: "HZZØ x NSV x Rocket Radio", note: 180,
+      { code: "MIX_01", meta: "2017", title: "HZZØ x NSV x Rocket Radio",
         desc: "Monthly best-of mixtape on Rocket Radio",
         tags: ["radio", "dj-set"],
         linkText: "→ listen on Rocket Radio", linkUrl: "https://www.rocketradiolive.com/series/nsv" },
     ],
 
     VIDEO: [
-      { code: "VID_06", meta: "2026", title: "MISENITHE RESORT26", note: 280,
+      { code: "VID_06", meta: "2026", title: "MISENITHE RESORT26",
         desc: "Soundtrack for a brand commercial",
         tags: ["soundtrack", "commercial"],
         linkText: "→ watch on YouTube", linkUrl: "https://www.youtube.com/watch?v=2ihhewp-yWQ" },
-      { code: "VID_05", meta: "2022", title: "Circostanziatamente", note: 260,
+      { code: "VID_05", meta: "2022", title: "Circostanziatamente",
         desc: "Short film by Rainwave Studio",
         tags: ["short-film"],
         linkText: "→ watch on YouTube", linkUrl: "https://youtu.be/lJuZkTODGLM" },
-      { code: "VID_04", meta: "2022", title: "Eating The Sun", note: 240,
+      { code: "VID_04", meta: "2022", title: "Eating The Sun",
         desc: "Soundtrack for an installation, FAI Days Assisi",
         tags: ["soundtrack", "installation"],
         linkText: "→ watch on Vimeo", linkUrl: "https://vimeo.com/707512578" },
-      { code: "VID_03", meta: "2022", title: "Along The Border", note: 220,
+      { code: "VID_03", meta: "2022", title: "Along The Border",
         desc: "Soundtrack for a mini-doc on Ukrainian refugees",
         tags: ["soundtrack", "documentary"],
         linkText: "→ watch on YouTube", linkUrl: "https://www.youtube.com/watch?v=xO2QTLNfX4M" },
-      { code: "VID_02", meta: "2022", title: "METRO", note: 200,
+      { code: "VID_02", meta: "2022", title: "METRO",
         desc: "Soundtrack for a short at UFFA! 2022",
         tags: ["soundtrack", "short-film"],
         linkText: "→ link coming soon", linkUrl: "#" },
-      { code: "VID_01", meta: "2021", title: "Ozne Production — Audio Assistant", note: 180,
+      { code: "VID_01", meta: "2021", title: "Ozne Production — Audio Assistant",
         desc: "Audio and technical assistance",
         tags: ["audio-post"],
         linkText: "→ link coming soon", linkUrl: "#" },
@@ -1597,14 +1515,13 @@ const SITE_DATA = {
 (function renderSiteData(){
 
   // Renders one <tbody> of the tracker-style tables (WORK, EDUCATION,
-  // PUBLICATIONS, AWARDS). `rows` items: { role, url?, org, period, desc, note? }
+  // PUBLICATIONS, AWARDS). `rows` items: { role, url?, org, period, desc }
   function renderTrackerRows(tbodyId, rows){
     const tbody = document.getElementById(tbodyId);
     if(!tbody) return;
     tbody.innerHTML = rows.map((r, i) => {
-      const noteAttr = r.note != null ? ` data-note="${r.note}"` : '';
       const linkAttr = r.url ? ` data-link="${r.url}"` : '';
-      return `<tr${noteAttr}${linkAttr}>
+      return `<tr${linkAttr}>
           <td class="step-num">${String(i).padStart(2, '0')}</td>
           <td><span class="role">${r.role}</span><br><span class="org">${r.org}</span></td>
           <td class="period">${r.period}</td>
@@ -1614,17 +1531,16 @@ const SITE_DATA = {
   }
 
   // Renders one `.samples` container of project/influence cards. `items`:
-  // { code, meta, title, desc, tags?, linkText, linkUrl, note? }
+  // { code, meta, title, desc, tags?, linkText, linkUrl }
   function renderSampleCards(containerId, items){
     const el = document.getElementById(containerId);
     if(!el) return;
     el.innerHTML = items.map(it => {
-      const noteAttr = it.note != null ? ` data-note="${it.note}"` : '';
       const tagsHtml = (it.tags && it.tags.length)
         ? `<div class="sample-tags">${it.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>`
         : '';
       const linkAttr = it.linkUrl ? ` data-link="${it.linkUrl}"` : '';
-      return `<div class="sample"${noteAttr}${linkAttr}>
+      return `<div class="sample"${linkAttr}>
           <div class="sample-head"><span>${it.code}</span><span>${it.meta}</span></div>
           <h3 class="sample-title">${it.title}</h3>
           <div class="sample-desc">${it.desc}</div>
@@ -1652,213 +1568,15 @@ const SITE_DATA = {
   renderSampleCards('infDiggingSamples', SITE_DATA.INFLUENCES.DIGGING);
 })();
 (function(){
-  // ---- Web Audio: simple 8-bit square wave blip ----
-  let actx;
-  let masterGain, analyser;
-  let muted = true; // default: muted
-  function ctx(){
-    if(!actx){
-      actx = new (window.AudioContext||window.webkitAudioContext)();
-      masterGain = actx.createGain();
-      analyser = actx.createAnalyser();
-      analyser.fftSize = 256;
-      analyser.smoothingTimeConstant = 0.6;
-      masterGain.connect(analyser).connect(actx.destination);
-    }
-    return actx;
-  }
-  function masterOut(){ return masterGain; }
-  function blip(freq){
-    if(muted) return;
-    try{
-      const c = ctx();
-      if(soundIdx === 1){
-        playBreakHit(c);
-        return;
-      }
-      const osc = c.createOscillator();
-      const gain = c.createGain();
-      osc.type = 'square';
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.06, c.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.15);
-      osc.connect(gain).connect(masterOut());
-      osc.start();
-      osc.stop(c.currentTime + 0.16);
-    }catch(e){}
-  }
-
-  // ---- Synthesized IDM/DnB-style drum hits (kick/snare/hat/glitch) using FM synthesis ----
-  // Note: fully synthesized via oscillators/noise, not a sample of any copyrighted recording.
-  let breakHitIdx = 0;
-
-  function fmBlip(c, now, {carrierFreq=800, modFreq=140, modDepth=400, dur=0.06, gainAmt=0.2, type='sine'}={}){
-    const carrier = c.createOscillator();
-    const modulator = c.createOscillator();
-    const modGain = c.createGain();
-    const outGain = c.createGain();
-    carrier.type = type;
-    carrier.frequency.setValueAtTime(carrierFreq, now);
-    modulator.frequency.setValueAtTime(modFreq, now);
-    modGain.gain.setValueAtTime(modDepth, now);
-    modulator.connect(modGain).connect(carrier.frequency);
-    outGain.gain.setValueAtTime(gainAmt, now);
-    outGain.gain.exponentialRampToValueAtTime(0.001, now+dur);
-    carrier.connect(outGain).connect(masterOut());
-    carrier.start(now); modulator.start(now);
-    carrier.stop(now+dur+0.02); modulator.stop(now+dur+0.02);
-  }
-
-  function playBreakHit(c){
-    const hitType = ['kick','snare','hat','glitch'][breakHitIdx % 4];
-    breakHitIdx++;
-    const now = c.currentTime;
-
-    if(hitType === 'kick'){
-      const osc = c.createOscillator();
-      const gain = c.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(160, now);
-      osc.frequency.exponentialRampToValueAtTime(42, now+0.11);
-      gain.gain.setValueAtTime(0.4, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now+0.16);
-      osc.connect(gain).connect(masterOut());
-      osc.start(now); osc.stop(now+0.18);
-      // FM click transient for a punchier attack
-      fmBlip(c, now, {carrierFreq:1400, modFreq:900, modDepth:1200, dur:0.02, gainAmt:0.12});
-    } else if(hitType === 'snare'){
-      const bufferSize = c.sampleRate * 0.14;
-      const buffer = c.createBuffer(1, bufferSize, c.sampleRate);
-      const data = buffer.getChannelData(0);
-      for(let i=0;i<bufferSize;i++){ data[i] = (Math.random()*2-1) * (1 - i/bufferSize); }
-      const noise = c.createBufferSource();
-      noise.buffer = buffer;
-      const bp = c.createBiquadFilter();
-      bp.type = 'bandpass';
-      bp.frequency.value = 2000;
-      const gain = c.createGain();
-      gain.gain.setValueAtTime(0.28, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now+0.13);
-      noise.connect(bp).connect(gain).connect(masterOut());
-      noise.start(now);
-      // FM metallic body instead of a plain triangle tone
-      fmBlip(c, now, {carrierFreq:320, modFreq:210, modDepth:260, dur:0.1, gainAmt:0.16, type:'triangle'});
-    } else if(hitType === 'hat'){
-      const bufferSize = c.sampleRate * 0.045;
-      const buffer = c.createBuffer(1, bufferSize, c.sampleRate);
-      const data = buffer.getChannelData(0);
-      for(let i=0;i<bufferSize;i++){ data[i] = (Math.random()*2-1) * (1 - i/bufferSize); }
-      const noise = c.createBufferSource();
-      noise.buffer = buffer;
-      const hp = c.createBiquadFilter();
-      hp.type = 'highpass';
-      hp.frequency.value = 7500;
-      const gain = c.createGain();
-      gain.gain.setValueAtTime(0.16, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now+0.045);
-      noise.connect(hp).connect(gain).connect(masterOut());
-      noise.start(now);
-      // thin FM shimmer on top for a metallic IDM edge
-      fmBlip(c, now, {carrierFreq:6000, modFreq:3300, modDepth:1800, dur:0.03, gainAmt:0.05});
-    } else { // glitch — short FM blip, pitch varies with note index for a melodic IDM tick
-      const base = 500 + (breakHitIdx * 37) % 900;
-      fmBlip(c, now, {carrierFreq:base, modFreq:base*1.5, modDepth:base*0.8, dur:0.05, gainAmt:0.14, type:'square'});
-    }
-  }
-
-  // ---- Sound: fixed to synthesized breakbeat drum hits ----
-  // ---- VU meter: reads real audio level from the analyser node ----
-  const vuSegs = Array.from(document.querySelectorAll('#vuMeter .vu-seg'));
-  let vuData = null;
-  function updateVU(){
-    if(analyser){
-      if(!vuData || vuData.length !== analyser.fftSize) vuData = new Uint8Array(analyser.fftSize);
-      analyser.getByteTimeDomainData(vuData);
-      let peak = 0;
-      for(let i=0;i<vuData.length;i++){
-        const v = Math.abs(vuData[i]-128)/128;
-        if(v>peak) peak = v;
-      }
-      const lit = Math.min(vuSegs.length, Math.round(peak * vuSegs.length * 1.8));
-      vuSegs.forEach((seg,i)=> seg.classList.toggle('lit', i < lit));
-    } else {
-      vuSegs.forEach(seg=> seg.classList.remove('lit'));
-    }
-    requestAnimationFrame(updateVU);
-  }
-  requestAnimationFrame(updateVU);
-
-  const soundIdx = 1;
-
-  const muteBtn = document.getElementById('muteBtn');
-  muteBtn.addEventListener('click', ()=>{
-    muted = !muted;
-    muteBtn.textContent = muted ? '✕ MUTE' : '♪ SOUND';
-    muteBtn.classList.toggle('is-active', !muted);
-    muteBtn.setAttribute('aria-pressed', String(!muted));
-    if(!muted) ctx(); // unlock audio context on user gesture
-  });
-
+  // ---- Rows and cards with a link open it on click (an inner <a> still works on its own) ----
   document.querySelectorAll('#workRows tr, #eduRows tr, #pubRows tr, #awardRows tr, .sample, .bc-frame').forEach(el=>{
-    const note = parseFloat(el.getAttribute('data-note')) || 220;
-    el.addEventListener('mouseenter', ()=> blip(note));
     el.addEventListener('click', (e)=>{
-      blip(note*1.5);
       const link = el.getAttribute('data-link');
       if(link && link !== '#' && !e.target.closest('a')){
         window.open(link, '_blank', 'noopener');
       }
     });
   });
-
-  // ---- BPM control ----
-  let bpm = 180;
-  const bpmValEl = document.getElementById('bpmVal');
-  const bpmStatEl = document.getElementById('bpmStatVal');
-  function setBpm(v){
-    bpm = Math.max(40, Math.min(300, v));
-    bpmValEl.textContent = bpm;
-    bpmStatEl.textContent = bpm;
-    if(playing){
-      clearInterval(playTimer);
-      playTimer = setInterval(stepPlayhead, 60000/bpm/2);
-    }
-  }
-  document.getElementById('bpmUp').addEventListener('click', ()=> setBpm(bpm+4));
-  document.getElementById('bpmDown').addEventListener('click', ()=> setBpm(bpm-4));
-
-  // ---- Playhead animation over work rows ----
-  const rows = Array.from(document.querySelectorAll('#workRows tr'));
-  let playIdx = 0;
-  let playing = false;
-  let playTimer = null;
-  const playBtn = document.getElementById('playBtn');
-
-  function stepPlayhead(){
-    rows.forEach(r=>r.classList.remove('playhead'));
-    const row = rows[playIdx % rows.length];
-    row.classList.add('playhead');
-    const note = parseFloat(row.getAttribute('data-note')) || 220;
-    blip(note);
-
-    playIdx++;
-  }
-
-  function togglePlay(){
-    playing = !playing;
-    playBtn.classList.toggle('is-active', playing);
-    playBtn.setAttribute('aria-pressed', String(playing));
-    if(playing){
-      playBtn.textContent = '■ STOP';
-      stepPlayhead();
-      playTimer = setInterval(stepPlayhead, 60000/bpm/2);
-    } else {
-      playBtn.textContent = '▶ PLAY';
-      clearInterval(playTimer);
-      rows.forEach(r=>r.classList.remove('playhead'));
-    }
-  }
-  playBtn.addEventListener('click', togglePlay);
 
   // ---- Theme toggle: dark (default) <-> light (inverse) ----
   let isLight = false;
@@ -1917,36 +1635,6 @@ const SITE_DATA = {
     });
   });
 
-  // ---- Keyboard nav: up/down moves a highlighted cursor over work rows ----
-  let cursorIdx = 0;
-  document.addEventListener('keydown', (e)=>{
-    const t = e.target;
-    const isEditable = t && (t.isContentEditable || t.tagName === 'INPUT' || t.tagName === 'TEXTAREA');
-    if(e.key === 'ArrowDown'){
-      cursorIdx = (cursorIdx+1) % rows.length;
-      rows.forEach(r=>r.classList.remove('playhead'));
-      rows[cursorIdx].classList.add('playhead');
-      blip(parseFloat(rows[cursorIdx].getAttribute('data-note'))||220);
-      e.preventDefault();
-    } else if(e.key === 'ArrowUp'){
-      cursorIdx = (cursorIdx-1+rows.length) % rows.length;
-      rows.forEach(r=>r.classList.remove('playhead'));
-      rows[cursorIdx].classList.add('playhead');
-      blip(parseFloat(rows[cursorIdx].getAttribute('data-note'))||220);
-      e.preventDefault();
-    } else if((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !isEditable){
-      // repeat: replay the currently highlighted step, without moving the cursor
-      const row = playing ? rows[(playIdx-1+rows.length) % rows.length] : rows[cursorIdx];
-      if(row){
-        row.classList.add('playhead');
-        blip(parseFloat(row.getAttribute('data-note'))||220);
-      }
-      e.preventDefault();
-    } else if(e.key === ' '){
-      togglePlay();
-      e.preventDefault();
-    }
-  });
   // ---- Lissajous 8-bit visualizer, reactive to mouse X/Y ----
   (function(){
     const canvas = document.getElementById('lissajous');
@@ -2350,18 +2038,26 @@ const SITE_DATA = {
       head.addEventListener('keydown', onHeadKeydown);
     });
 
+    // ALL: lit (and shows the "collapse" glyph) when every section is open,
+    // otherwise unlit with the "expand" glyph. The state is read from the
+    // sections themselves, so it also follows header clicks and menu jumps.
     const collapseAllBtn = document.getElementById('collapseAllBtn');
     if(collapseAllBtn){
-      let allCollapsed = true;
+      const sections = Array.from(document.querySelectorAll('.phrase:not(#sec-contact)'));
+      const allOpen = ()=> sections.every(el => !el.classList.contains('collapsed'));
+      const syncAllBtn = ()=>{
+        const open = allOpen();
+        collapseAllBtn.classList.toggle('is-active', open);
+        collapseAllBtn.setAttribute('aria-pressed', String(open));
+        collapseAllBtn.title = open ? 'Collapse all sections' : 'Expand all sections';
+      };
       collapseAllBtn.addEventListener('click', ()=>{
-        allCollapsed = !allCollapsed;
-        document.querySelectorAll('.phrase:not(#sec-contact)').forEach(el => el.classList.toggle('collapsed', allCollapsed));
-                document.querySelectorAll('.phrase-head:not(.static), .collapse-header').forEach(head=>{
-          head.setAttribute('aria-expanded', String(!allCollapsed));
+        const collapse = allOpen();   // everything open -> close it all, otherwise open it all
+        sections.forEach(el => {
+          el.classList.toggle('collapsed', collapse);
+          const head = el.querySelector(':scope > .phrase-head:not(.static)');
+          if(head) head.setAttribute('aria-expanded', String(!collapse));
         });
-        collapseAllBtn.classList.toggle('is-active', allCollapsed);
-        collapseAllBtn.setAttribute('aria-pressed', String(allCollapsed));
-        collapseAllBtn.title = allCollapsed ? 'Expand all sections' : 'Collapse all sections';
         // canvases (lissajous etc) init to 0-size while hidden; force a re-layout
         setTimeout(()=> window.dispatchEvent(new Event('resize')), 10);
         const trig = document.getElementById('navTrigger');
@@ -2371,6 +2067,9 @@ const SITE_DATA = {
           if(hb) hb.setAttribute('aria-expanded', 'false');
         }
       });
+      const mo = new MutationObserver(syncAllBtn);
+      sections.forEach(el => mo.observe(el, {attributes:true, attributeFilter:['class']}));
+      syncAllBtn();
     }
   })();
 
@@ -2478,7 +2177,7 @@ const SITE_DATA = {
 // Off -> on if exactly 2 neighbours are on; on -> dying -> off. Click the empty
 // side margins to drop a few live cells in. Deliberately does not follow the OS
 // "Reduce motion" setting: it is ~7% opacity decoration, and the rest of the
-// page (lissajous, playhead, screensaver) animates regardless anyway.
+// page (lissajous, screensaver) animates regardless anyway.
 (function(){
   const canvas = document.getElementById('bgCA');
   if(!canvas) return;
