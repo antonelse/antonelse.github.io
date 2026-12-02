@@ -195,8 +195,9 @@ body::after{
   z-index: 0;
   pointer-events: none;
   image-rendering: pixelated;
-  opacity: 0.07;
+  opacity: 0.13;
 }
+body.theme-light #bgCA{ opacity: 0.13; }
 
 /* ===== TOP BAR ===== */
 .topbar{
@@ -437,7 +438,12 @@ body::after{
 /* hidden by default (mobile/touch); only shown+positioned for real mice below */
 #cursor8bit{ display:none; }
 @media (hover:hover) and (pointer:fine){
-  html, body, *{
+  /* The native pointer is hidden only while the custom one is actually tracking
+     the mouse (html.cursor-on, set by the cursor script). Hiding it
+     unconditionally left no pointer at all on load, after switching back to the
+     window, or over embedded players (cross-origin iframes don't deliver
+     mouse events to the page, so the custom arrow can't follow there). */
+  html.cursor-on, html.cursor-on *{
     cursor:none !important;
   }
   #cursor8bit{
@@ -622,6 +628,17 @@ body::after{
   flex-wrap:wrap;
   gap:6px;
 }
+.sample-embeds{ margin-top:10px; }
+.sample-embeds iframe{
+  display:block;
+  width:100%;
+  height:120px;
+  border:0;
+  border-radius:2px;
+  filter: var(--bc-filter, none);
+}
+.sample-embeds iframe.slim{ height:42px; }
+.sample-embeds iframe + iframe{ margin-top:6px; }
 .sample-desc{
   color: var(--lcd);
   font-size: 13px;
@@ -711,7 +728,8 @@ body::after{
   white-space:nowrap;
 }
 .samples.list-view .sample-desc,
-.samples.list-view .sample-tags{
+.samples.list-view .sample-tags,
+.samples.list-view .sample-embeds{
   display:none;
 }
 .samples.list-view .sample-link{
@@ -729,18 +747,23 @@ body::after{
   background: var(--bg2);
   padding: 12px;
   margin-bottom: 12px;
-  border-radius: 6px;
+  border-radius: 0;   /* square, like the .sample cards it sits next to */
   cursor:pointer;
+  display:flex;
+  flex-direction:column;
   transition: box-shadow 0.15s, border-color 0.15s;
 }
+/* MIXES: players side by side (3 columns at full width, 2 on tablets, 1 on
+   phones), cards equal height with the link pinned to the bottom */
 .bc-grid{
   display:grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 12px;
-  align-items: start;
+  align-items: stretch;
   margin-bottom: 12px;
 }
 .bc-grid .bc-frame{ margin-bottom: 0; }
+.bc-link{ margin-top:auto; padding-top:10px; font-size:11px; }
 .bc-frame:hover{
   border-color: var(--lcd-bright);
   box-shadow: 0 0 14px rgba(255,255,255,0.25);
@@ -759,8 +782,8 @@ body::after{
   display:block;
 }
 .bc-grid .bc-frame iframe{
-  max-width: 400px;
-  margin: 0 auto;
+  max-width: none;
+  margin: 0;
 }
 .tag{
   font-family: var(--font-display);
@@ -814,7 +837,7 @@ footer{
   .nav-dropdown{ min-width:160px; }
   .title-big{ font-size:22px; }
   .subtitle{ font-size:12px; }
-  .topbar{ font-size:11px; letter-spacing:0.5px; padding:8px 8px; }
+  .topbar{ font-size:11px; letter-spacing:0.5px; padding:5px 8px; }
   .topbar-controls{ gap:6px 8px; font-size:11px; }
   .tb-zone{ gap:6px; row-gap:6px; }
   .tb-group{ gap:4px; }
@@ -824,22 +847,23 @@ footer{
   .header{ padding:14px 12px; }
   .stat{ padding:6px 8px; }
   .stat .v{ font-size:13px; }
-  .phrase-head{ font-size:11px; padding:4px 8px; }
+  .phrase-head{ font-size:12px; padding:12px 10px; }   /* ~38px tall: main navigation on phones */
   #wavetable{ height:150px !important; }
   .lj-formula{ font-size:11px; }
   .bc-frame iframe{ height:165px !important; max-width:100% !important; }
   .wavetable-controls, .phrase div[style*="justify-content:center"]{ flex-wrap: wrap; gap:8px !important; }
   .tracker{ font-size:11px; }
   .tracker th, .tracker td{ padding:6px 4px; }
-  .tracker .period{ font-size:10px; }
+  .tracker .period{ font-size:11px; }
   .tracker .role{ font-size:12px; }
-  .tracker .desc{ font-size:11px; line-height:1.45; }
+  .tracker .desc{ font-size:12px; line-height:1.45; }
   .samples{ grid-template-columns: 1fr; }
-  .sample-head{ font-size:9px; }
+  .sample-head{ font-size:10px; }
   .sample-title{ font-size:13px; }
-  .sample-desc{ font-size:11px; line-height:1.4; }
-  .tag{ font-size:8px; padding:2px 5px; }
-  .sample a{ font-size:10px; }
+  .sample-desc{ font-size:12px; line-height:1.45; }
+  .tag{ font-size:10px; padding:3px 6px; }
+  .sample a{ font-size:11px; display:inline-block; padding:6px 0; }
+  .view-toggle-btn{ padding:9px 12px; }
   .samples.list-view .sample{
     flex-wrap: wrap;
     row-gap:4px;
@@ -850,7 +874,7 @@ footer{
     order:1;
     flex:0 1 96px;
     min-width:0;
-    font-size:9px;
+    font-size:10px;
   }
   .samples.list-view .sample-link{
     order:2;
@@ -865,12 +889,41 @@ footer{
   .bc-grid{ grid-template-columns: 1fr; }
   .contact-line{ flex-direction:column; gap:2px; font-size:12px; }
   .contact-line .lbl{ width:auto; }
-  .nav-hamburger{ font-size:11px; padding:4px 8px; }
+  .nav-hamburger{ font-size:11px; padding:10px 8px; }
   .nav-dropdown a{ font-size:11px; }
 }
 
+/* Phones: the four-column tracker tables (STEP / ROLE-ORG / PERIOD / NOTE) have a
+   min-content width of ~375px and would be clipped by .phrase-body, so each
+   row reflows: step | role + org | period on the first line, description below. */
+@media (max-width:480px){
+  .tracker, .tracker tbody{ display:block; }
+  .tracker thead{ display:none; }
+  .tracker tr{
+    display:grid;
+    grid-template-columns: 28px minmax(0,1fr) auto;
+    column-gap:6px;
+    row-gap:4px;
+    padding:10px 2px;
+    border-bottom:1px solid rgba(255,255,255,0.12);
+  }
+  .tracker td{ display:block; padding:0; border:none; min-width:0; }
+  .tracker td.step-num{ width:auto; }
+  .tracker td.period{ text-align:right; }
+  .tracker td.desc{ grid-column: 2 / -1; }
+  .tracker tr[data-link]:hover{ background: var(--grid); }
+  .tracker tr[data-link]:hover td{ background:none; }
+}
+
+/* Tablets: with 2 columns the third player (SoundCloud) would sit alone next to an
+   empty cell; let it span the full row instead */
+@media (min-width:641px) and (max-width:895px){
+  .bc-grid .bc-frame:last-child{ grid-column: 1 / -1; }
+}
+
 @media (max-width:640px){
-  .topbar-controls span[id]{ padding: 2px 4px; }
+  /* ~35px tall chips for touch; horizontal padding unchanged so the bar still fits one row */
+  #collapseAllBtn, #themeBtn, #crtBtn{ padding: 9px 4px; }
 }
 
 /* below ~340px MENU/ALL and theme/CRT no longer fit on one row: they wrap,
@@ -1092,14 +1145,6 @@ footer{
 
     <!-- AUDIO subsection: album + mixes -->
     <div class="subsection-head" id="sec-audio">AUDIO</div>
-    <div class="bc-frame" data-link="https://antonelse.bandcamp.com/">
-      <div class="bc-label">♪ BANDCAMP — DISCOGRAPHY</div>
-      <iframe title="Bandcamp player — sequenze" allow="autoplay; encrypted-media; fullscreen" style="border:0; width:100%; max-width:350px; height:165px; filter: var(--bc-filter, none); margin:0 auto;"
-        data-src="https://bandcamp.com/EmbeddedPlayer/album=3225209048/size=large/bgcol=141414/linkcol=ffffff/tracklist=false/artwork=small/"></iframe>
-      <div style="margin-top:10px; font-size:11px;">
-        <a href="https://antonelse.bandcamp.com/" target="_blank" rel="noopener" style="color:var(--amber); text-decoration:none;">→ full discography — all albums on Bandcamp</a>
-      </div>
-    </div>
     <div class="samples" id="projAudioSamples">
     </div>
 
@@ -1109,23 +1154,23 @@ footer{
       <div class="bc-label">♪ HEARTHIS.AT</div>
       <iframe title="hearthis.at player" allow="autoplay; encrypted-media; fullscreen" style="border:0; width:100%; height:170px; filter: var(--bc-filter, none);"
         data-src="https://hearthis.at/antonelse/embed/?hcolor=&color=&style=2&sub_domain=hearthis.at&auto_play=0&background=141414"></iframe>
-      <div style="margin-top:10px; font-size:11px;">
+      <div class="bc-link">
         <a href="https://hearthis.at/antonelse/" target="_blank" rel="noopener" style="color:var(--amber); text-decoration:none;">→ all mixes on hearthis.at</a>
       </div>
     </div>
     <div class="bc-frame" data-link="https://www.mixcloud.com/antonelse/">
       <div class="bc-label">♪ MIXCLOUD</div>
-      <iframe title="Mixcloud player" allow="autoplay; encrypted-media; fullscreen" style="border:0; width:100%; height:180px; filter: var(--bc-filter, none);"
-        data-src="https://www.mixcloud.com/widget/iframe/?hide_cover=1&light=0&feed=%2Fantonelse%2F"></iframe>
-      <div style="margin-top:10px; font-size:11px;">
+      <iframe title="Mixcloud player" allow="autoplay; encrypted-media; fullscreen" style="border:0; width:100%; height:130px; filter: var(--bc-filter, none);"
+        data-src="https://www.mixcloud.com/widget/iframe/?hide_cover=1&hide_artwork=1&light=0&feed=%2Fantonelse%2F"></iframe>
+      <div class="bc-link">
         <a href="https://www.mixcloud.com/antonelse/" target="_blank" rel="noopener" style="color:var(--amber); text-decoration:none;">→ all mixes on Mixcloud</a>
       </div>
     </div>
     <div class="bc-frame" data-link="https://soundcloud.com/antonelse">
       <div class="bc-label">♪ SOUNDCLOUD</div>
-      <iframe title="SoundCloud player — mixes by antonelse" allow="autoplay; encrypted-media; fullscreen" style="border:0; width:100%; height:300px; filter: var(--bc-filter, none);"
+      <iframe title="SoundCloud player — mixes by antonelse" allow="autoplay; encrypted-media; fullscreen" style="border:0; width:100%; height:240px; filter: var(--bc-filter, none);"
         data-src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/antonelse/sets/mixes&color=%23ffffff&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&visual=false"></iframe>
-      <div style="margin-top:10px; font-size:11px;">
+      <div class="bc-link">
         <a href="https://soundcloud.com/antonelse" target="_blank" rel="noopener" style="color:var(--amber); text-decoration:none;">→ all mixes on SoundCloud</a>
       </div>
     </div>
@@ -1260,8 +1305,10 @@ footer{
 //   PUBLICATIONS               -> { role, url, org, period, desc }
 //     (role becomes a clickable link when `url` is set; `desc` holds the
 //     author list for this table, reusing the same "desc" column as WORK)
-//   PROJECTS.* / INFLUENCES.*  -> { code, meta, title, desc, tags, linkText, linkUrl }
-//     (tags is optional — omit or use [] for cards with no tag chips)
+//   PROJECTS.* / INFLUENCES.*  -> { code, meta, title, desc, tags, bandcamp, linkText, linkUrl }
+//     (tags is optional — omit or use [] for cards with no tag chips;
+//     bandcamp is optional — an array of Bandcamp album ids: each one adds an
+//     embedded player to the card, a slim one per id when there are several)
 //
 // ============================================================================
 
@@ -1384,35 +1431,49 @@ const SITE_DATA = {
         linkText: "→ view on GitHub", linkUrl: "https://github.com/LoreTalone/toneZ/blob/master/README.md" },
     ],
 
+    // AUDIO is the one array in chronological (oldest first) order, with the codes
+    // counting up in display order: Bandcamp albums first, then the other projects.
     AUDIO: [
-      { code: "AUD_07", meta: "2026", title: "somewhen",
-        desc: "Nine-track live album, one take, no overdubs",
-        tags: ["dark-ambient", "drone", "improvisation"],
-        linkText: "→ listen on Bandcamp", linkUrl: "https://antonelse.bandcamp.com/album/somewhen" },
-      { code: "AUD_06", meta: "2026", title: "Attrito",
-        desc: "Immersive Ambisonics installation driven by visitors' motion",
-        tags: ["ambisonics", "installation"],
-        linkText: "→ view on Linecheck", linkUrl: "https://www.linecheck.it/meeting/program/360-a-spatial-sound-installation-attrito-supported-by-siae-per-chi-crea/" },
-      { code: "AUD_05", meta: "2026", title: "live from giardino",
-        desc: "Live album with AnDrone.io",
-        tags: ["androne.io", "live", "drone-synth"],
-        linkText: "→ listen on Bandcamp", linkUrl: "https://antonelse.bandcamp.com/album/live-from-giardino" },
-      { code: "AUD_04", meta: "2022", title: "PARADISO",
-        desc: "Site-specific event in a garden, a year apart",
-        tags: ["site-specific", "performance"],
-        linkText: "→ Giardino Villa Cappuccini on Instagram", linkUrl: "https://www.instagram.com/giardinovillacappuccini/" },
-      { code: "AUD_03", meta: "2021", title: "MD-SPSI-MKII-ae",
-        desc: "Drum/synth kits for Elektron MachineDrum",
-        tags: ["elektron", "sound-design"],
-        linkText: "→ github.com/antonelse/MD-SPSI-MKII-ae", linkUrl: "https://github.com/antonelse/MD-SPSI-MKII-ae" },
-      { code: "AUD_02", meta: "2021", title: "sequenze",
-        desc: "Ten live microKorg cuts, no overdubs",
-        tags: ["microkorg", "live", "no-overdub"],
-        linkText: "→ listen on Bandcamp", linkUrl: "https://antonelse.bandcamp.com/album/sequenze" },
       { code: "AUD_01", meta: "2019–20", title: "Spectral Environment Album Series",
         desc: "Three volumes of ambient textures",
         tags: ["modular-synthesis", "ambient"],
+        bandcamp: [4289591263, 3291719207, 2240575170],   // volumes I, II, III
         linkText: "→ listen on Bandcamp", linkUrl: "https://antonelse.bandcamp.com/album/spectral-environment-iii" },
+      { code: "AUD_02", meta: "2021", title: "sequenze",
+        desc: "Ten live microKorg cuts, no overdubs",
+        tags: ["microkorg", "live", "no-overdub"],
+        bandcamp: [3225209048],
+        linkText: "→ listen on Bandcamp", linkUrl: "https://antonelse.bandcamp.com/album/sequenze" },
+      { code: "AUD_03", meta: "2026", title: "live from giardino",
+        desc: "Live album with AnDrone.io",
+        tags: ["androne.io", "live", "drone-synth"],
+        bandcamp: [1291893527],
+        linkText: "→ listen on Bandcamp", linkUrl: "https://antonelse.bandcamp.com/album/live-from-giardino" },
+      { code: "AUD_04", meta: "2026", title: "somewhen",
+        desc: "Nine-track live album, one take, no overdubs",
+        tags: ["dark-ambient", "drone", "improvisation"],
+        bandcamp: [3414036589],
+        linkText: "→ listen on Bandcamp", linkUrl: "https://antonelse.bandcamp.com/album/somewhen" },
+      { code: "AUD_05", meta: "2026", title: "alpha",
+        desc: "Two synth tracks: arpeggios, patterns and drones",
+        tags: ["synth", "arpeggio", "drone"],
+        bandcamp: [1233518678],
+        linkText: "→ listen on Bandcamp", linkUrl: "https://antonelse.bandcamp.com/album/alpha" },
+      { code: "ALBUMS", meta: "Bandcamp", title: "Discography",
+        desc: "All releases",
+        linkText: "→ all albums on Bandcamp", linkUrl: "https://antonelse.bandcamp.com/" },
+      { code: "AUD_06", meta: "2021", title: "MD-SPSI-MKII-ae",
+        desc: "Drum/synth kits for Elektron MachineDrum",
+        tags: ["elektron", "sound-design"],
+        linkText: "→ github.com/antonelse/MD-SPSI-MKII-ae", linkUrl: "https://github.com/antonelse/MD-SPSI-MKII-ae" },
+      { code: "AUD_07", meta: "2022", title: "PARADISO",
+        desc: "Site-specific event in a garden, a year apart",
+        tags: ["site-specific", "performance"],
+        linkText: "→ Giardino Villa Cappuccini on Instagram", linkUrl: "https://www.instagram.com/giardinovillacappuccini/" },
+      { code: "AUD_08", meta: "2026", title: "Attrito",
+        desc: "Immersive Ambisonics installation driven by visitors' motion",
+        tags: ["ambisonics", "installation"],
+        linkText: "→ view on Linecheck", linkUrl: "https://www.linecheck.it/meeting/program/360-a-spatial-sound-installation-attrito-supported-by-siae-per-chi-crea/" },
     ],
 
     MIXES: [
@@ -1531,7 +1592,16 @@ const SITE_DATA = {
   }
 
   // Renders one `.samples` container of project/influence cards. `items`:
-  // { code, meta, title, desc, tags?, linkText, linkUrl }
+  // { code, meta, title, desc, tags?, bandcamp?, linkText, linkUrl }
+  // Bandcamp embed for one album id. `slim` = the 42px bar (used when a card carries
+  // several albums); otherwise the 120px player with artwork. Loaded lazily (data-src).
+  function bandcampEmbed(id, title, slim){
+    const q = slim
+      ? 'size=small/bgcol=141414/linkcol=ffffff/artwork=none/'
+      : 'size=large/bgcol=141414/linkcol=ffffff/tracklist=false/artwork=small/';
+    return `<iframe class="bc-release${slim ? ' slim' : ''}" title="Bandcamp player — ${title}" allow="autoplay; encrypted-media" data-src="https://bandcamp.com/EmbeddedPlayer/album=${id}/${q}"></iframe>`;
+  }
+
   function renderSampleCards(containerId, items){
     const el = document.getElementById(containerId);
     if(!el) return;
@@ -1539,12 +1609,16 @@ const SITE_DATA = {
       const tagsHtml = (it.tags && it.tags.length)
         ? `<div class="sample-tags">${it.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>`
         : '';
+      const embedsHtml = (it.bandcamp && it.bandcamp.length)
+        ? `<div class="sample-embeds">${it.bandcamp.map(id => bandcampEmbed(id, it.title, it.bandcamp.length > 1)).join('')}</div>`
+        : '';
       const linkAttr = it.linkUrl ? ` data-link="${it.linkUrl}"` : '';
-      return `<div class="sample"${linkAttr}>
+      return `<div class="sample${embedsHtml ? ' has-embed' : ''}"${linkAttr}>
           <div class="sample-head"><span>${it.code}</span><span>${it.meta}</span></div>
           <h3 class="sample-title">${it.title}</h3>
           <div class="sample-desc">${it.desc}</div>
           ${tagsHtml}
+          ${embedsHtml}
           ${it.linkUrl ? `<div class="sample-link" style="margin-top:8px;"><a href="${it.linkUrl}" target="_blank" rel="noopener">${it.linkText}</a></div>` : ''}
         </div>`;
     }).join('');
@@ -1572,7 +1646,7 @@ const SITE_DATA = {
   document.querySelectorAll('#workRows tr, #eduRows tr, #pubRows tr, #awardRows tr, .sample, .bc-frame').forEach(el=>{
     el.addEventListener('click', (e)=>{
       const link = el.getAttribute('data-link');
-      if(link && link !== '#' && !e.target.closest('a')){
+      if(link && link !== '#' && !e.target.closest('a, .sample-embeds')){
         window.open(link, '_blank', 'noopener');
       }
     });
@@ -2164,13 +2238,44 @@ const SITE_DATA = {
   if(!cursor) return;
   if(!window.matchMedia('(hover:hover) and (pointer:fine)').matches) return;
 
+  const root = document.documentElement;
+  const show = ()=>{ root.classList.add('cursor-on'); cursor.classList.add('is-active'); };
+  // hand the pointer back to the browser (native arrow visible, custom one hidden)
+  const hide = ()=>{ root.classList.remove('cursor-on'); cursor.classList.remove('is-active'); };
+
+  // Embedded players are cross-origin iframes: once the pointer is over one the
+  // page receives no mouse events at all (not even mouseover), so the custom
+  // arrow would freeze at the last spot it saw. The whole card around a player
+  // therefore uses the system pointer, which is already active by the time the
+  // mouse reaches the iframe.
+  const NATIVE_ZONE = 'iframe, .bc-frame, .has-embed';
+  // ...plus a 48px halo around those cards, so a fast approach (where the last
+  // event seen can be a few dozen px outside the card) still lands on the native arrow
+  const HALO = 48;
+  const playerCards = Array.from(document.querySelectorAll('.bc-frame, .has-embed'));
+  const nearPlayer = (x, y)=>{
+    for(const el of playerCards){
+      if(!el.offsetParent) continue;   // hidden: collapsed section or list view
+      const r = el.getBoundingClientRect();
+      if(x > r.left - HALO && x < r.right + HALO && y > r.top - HALO && y < r.bottom + HALO) return true;
+    }
+    return false;
+  };
+
   window.addEventListener('mousemove', (e)=>{
-    cursor.classList.add('is-active');
+    const t = e.target;
+    if(t && t.closest){
+      if(t.closest(NATIVE_ZONE)){ hide(); return; }
+      if(!t.closest('.topbar, .nav-dropdown') && nearPlayer(e.clientX, e.clientY)){ hide(); return; }
+    }
+    show();
     cursor.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
   }, {passive:true});
 
-  document.addEventListener('mouseleave', ()=> cursor.classList.remove('is-active'));
-  document.addEventListener('mouseenter', ()=> cursor.classList.add('is-active'));
+  root.addEventListener('mouseleave', hide);
+  document.addEventListener('mouseleave', hide);
+  window.addEventListener('blur', hide);
+  document.addEventListener('visibilitychange', ()=>{ if(document.hidden) hide(); });
 })();
 
 // ---- Generative background: a very faint Brian's Brain cellular automaton ----
@@ -2298,24 +2403,27 @@ const SITE_DATA = {
 })();
 
 // ---- Lazy player embeds ----
-// The four iframes in PROJECTS (Bandcamp, hearthis, Mixcloud, SoundCloud) are
-// third-party pages worth ~55 MB of RAM each, and they sit in a section that
-// starts collapsed. They carry `data-src` instead of `src` and only get loaded
-// the first time the section is opened (by header click, ALL, menu or #hash).
+// Every iframe in PROJECTS (the three MIXES players and the Bandcamp player of
+// each release) carries `data-src` instead of `src`, and only gets loaded when
+// it comes within ~400px of the viewport. Each one is a full third-party page
+// (~20-55 MB of RAM), and the section starts collapsed, so hidden (collapsed or
+// list-view) embeds never load at all.
 (function(){
   const sec = document.getElementById('sec-projects');
   if(!sec) return;
-  const load = ()=>{
-    sec.querySelectorAll('iframe[data-src]').forEach(f=>{
-      f.src = f.dataset.src;
-      f.removeAttribute('data-src');
-    });
+  const load = (f)=>{
+    if(!f.dataset.src) return;
+    f.src = f.dataset.src;
+    f.removeAttribute('data-src');
   };
-  if(!sec.classList.contains('collapsed')){ load(); return; }
-  const mo = new MutationObserver(()=>{
-    if(!sec.classList.contains('collapsed')){ load(); mo.disconnect(); }
-  });
-  mo.observe(sec, {attributes:true, attributeFilter:['class']});
+  const frames = sec.querySelectorAll('iframe[data-src]');
+  if(!('IntersectionObserver' in window)){ frames.forEach(load); return; }
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(en=>{
+      if(en.isIntersecting){ load(en.target); io.unobserve(en.target); }
+    });
+  }, {rootMargin:'400px 0px'});
+  frames.forEach(f=> io.observe(f));
 })();
 </script>
 

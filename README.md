@@ -36,20 +36,29 @@ builds tables/cards from them automatically. **No HTML to write or copy.**
 
 - Add/edit/remove an entry → add/edit/remove its object in the array.
 - Reorder → reorder the objects (STEP numbers 00, 01, 02… are automatic).
-  `WORK` and every `PROJECTS.*` array are ordered newest-first — keep new
-  entries in that order (ties broken by whichever ended later). The `code`
-  field (e.g. `SMPL_01`, `AUD_01`, `VID_01`) runs the other way: number 01
+  `WORK` and every `PROJECTS.*` array except `AUDIO` are ordered newest-first —
+  keep new entries in that order (ties broken by whichever ended later). The
+  `code` field (e.g. `SMPL_01`, `VID_01`) runs the other way: number 01
   is the *oldest* item, counting up to the newest — so adding a new entry
   at the top means bumping every existing code in that array by one and
   giving the new entry the highest number. Cosmetic, not derived automatically.
+- **`PROJECTS.AUDIO` is the exception**: oldest first, with the codes counting
+  up in display order. First the Bandcamp albums (with their `bandcamp`
+  player ids) in release order, the "Discography" link card closing that group,
+  then the other audio projects, again oldest first. A new album goes after the
+  last album (before "Discography"), and every code after it moves up by one.
 
 | Section | Fields |
 |---|---|
 | `WORK`, `EDUCATION`, `AWARDS` | `role, org, period, desc` |
 | `PUBLICATIONS` | `role, url, org, period, desc` — `role` links when `url` is set |
-| `PROJECTS.*`, `INFLUENCES.*` | `code, meta, title, desc, tags, linkText, linkUrl` |
+| `PROJECTS.*`, `INFLUENCES.*` | `code, meta, title, desc, tags, bandcamp, linkText, linkUrl` |
 
 - `tags`: optional, omit (or `[]`) for no chips.
+- `bandcamp`: optional array of Bandcamp album ids (the number in the embed code,
+  `album=…`). Each id adds an embedded player to the card: the 120px player with
+  artwork for a single album, a slim 42px bar per album when there are several
+  (e.g. the Spectral Environment series). Hidden in LIST view.
 - `desc`: escape `"` as `\"` (it's a JS string, not raw HTML).
 - `AWARDS.period`: year only (no month) for consistency with other sections.
 
@@ -102,7 +111,7 @@ jump link in `<nav class="crate-nav">`; to add an entry, copy an
 - **Generative background**: a `<canvas id="bgCA">` fixed behind the page runs
   a Brian's Brain cellular automaton (off → on with exactly 2 firing
   neighbours; on → dying → off) — 6px cells, ~8 fps, in the theme's `--lcd`
-  colour, at 7% opacity (`#bgCA { opacity }` in the CSS; the cell size, FPS and
+  colour, at 13% opacity (`#bgCA { opacity }` in the CSS, with a separate `body.theme-light #bgCA` rule if the light theme needs a different value; the cell size, FPS and
   density are constants at the top of the script). Clicking the empty side
   margins drops a few live cells. It deliberately ignores the OS "Reduce
   motion" setting (very faint decoration, and the rest of the page animates
@@ -110,12 +119,35 @@ jump link in `<nav class="crate-nav">`; to add an entry, copy an
   `matchMedia('(prefers-reduced-motion: reduce)').matches`. `.screen` is
   `position:relative; z-index:1` so the page stacks above the canvas. Code: the
   "Generative background" block at the end of the last `<script>`.
-- **Lazy player embeds**: the four iframes in PROJECTS (Bandcamp, hearthis,
-  Mixcloud, SoundCloud) use `data-src` instead of `src` and are only loaded
-  the first time the PROJECTS section is opened (header click, ALL or menu) —
-  each is a full third-party page worth ~55 MB of RAM, and the section starts
-  collapsed. To add another embed there, give it `data-src` too. Script: the
-  "Lazy player embeds" block at the end of the last `<script>`.
+- **Lazy player embeds**: every iframe in PROJECTS (the three MIXES players and
+  the Bandcamp player of each release) uses `data-src` instead of `src` and is
+  loaded only when it comes within ~400px of the viewport (IntersectionObserver).
+  Each one is a full third-party page (~20–55 MB of RAM: ≈53 MB for the first
+  Bandcamp player, ≈18 MB per extra one), and the section starts collapsed, so
+  embeds in collapsed sections or LIST view never load. To add another embed
+  there, give it `data-src` too. Script: the "Lazy player embeds" block at the
+  end of the last `<script>`.
+- **Player cards**: the three MIXES players sit in an auto-fit grid (3 columns
+  on desktop, 2 on tablets with SoundCloud spanning the second row, 1 on
+  phones) with equal-height cards and the link pinned to the bottom
+  (`.bc-link`). Release cards get their Bandcamp player from the `bandcamp`
+  field (see above); the old standalone Bandcamp card is now a plain
+  "Discography" card at the start of AUDIO. A click on or around a player never
+  opens the card's link. MIXES embed heights live in each iframe's inline style
+  (hearthis 170, Mixcloud 130 with `hide_artwork=1` so the title isn't
+  clipped, SoundCloud 240); on phones they are forced to 165px.
+- **Cursor**: the pixel arrow replaces the system pointer only while it is
+  tracking the mouse (`html.cursor-on`); otherwise — before the first move,
+  after leaving/blurring the window — the system pointer stays visible. Embedded
+  players are cross-origin iframes that swallow all mouse events (the page
+  doesn't even get `mouseover`), so cards that hold a player (`.has-embed`,
+  `.bc-frame`) and a 48px halo around them use the system pointer too.
+- **Phones (≤640px)**: touch targets are ≥33px (topbar chips, section headers
+  ~38px, view toggles), nothing is below 10px and running text is 11–12px.
+  Below 480px the four-column tracker tables (EXPERIENCE, EDUCATION,
+  PUBLICATIONS, AWARDS) reflow into stacked rows (step | role + org | period,
+  description underneath) because their min-content width (~375px) would
+  otherwise be clipped by `.phrase-body { overflow:hidden }`.
 - Top bar **REC ■** is purely decorative (no actual recording). The site has
   no audio of its own any more (the old PLAY/MUTE/BPM/level-meter tracker
   controls, hover synth blips and arrow-key row cursor were removed); sound
