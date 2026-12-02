@@ -180,6 +180,22 @@ body::after{
   max-width: 980px;
   margin: 0 auto;
   padding: 18px 16px 60px;
+  /* stacks above the background canvas (#bgCA, z-index 0) */
+  position: relative;
+  z-index: 1;
+}
+
+/* Generative background: a cellular automaton drawn 1px per cell and scaled up
+   (6 CSS px per cell, so cells line up with the 3px CRT scanlines). Sits behind
+   everything at very low opacity; colour comes from --lcd, so it follows the
+   theme. See the "Generative background" script at the end of the page. */
+#bgCA{
+  position: fixed;
+  top: 0; left: 0;
+  z-index: 0;
+  pointer-events: none;
+  image-rendering: pixelated;
+  opacity: 0.07;
 }
 
 /* ===== TOP BAR ===== */
@@ -751,6 +767,7 @@ body::after{
   padding: 12px;
   margin-bottom: 12px;
   border-radius: 6px;
+  cursor:pointer;
   transition: box-shadow 0.15s, border-color 0.15s;
 }
 .bc-grid{
@@ -1002,6 +1019,7 @@ footer{
     <polygon style="fill:var(--bg)" points="9.2,7.3 9.2,18.5 12.2,15.6 12.6,15.5 17.4,15.5"/>
   </svg>
 </div>
+<canvas id="bgCA" aria-hidden="true"></canvas>
 <div class="screen">
 
   <div class="topbar">
@@ -1152,10 +1170,10 @@ footer{
 
     <!-- AUDIO subsection: album + mixes -->
     <div class="subsection-head" id="sec-audio">AUDIO</div>
-    <div class="bc-frame">
+    <div class="bc-frame" data-note="230" data-link="https://antonelse.bandcamp.com/">
       <div class="bc-label">♪ BANDCAMP — DISCOGRAPHY</div>
       <iframe title="Bandcamp player — sequenze" allow="autoplay; encrypted-media; fullscreen" style="border:0; width:100%; max-width:350px; height:165px; filter: var(--bc-filter, none); margin:0 auto;"
-        src="https://bandcamp.com/EmbeddedPlayer/album=3225209048/size=large/bgcol=141414/linkcol=ffffff/tracklist=false/artwork=small/"></iframe>
+        data-src="https://bandcamp.com/EmbeddedPlayer/album=3225209048/size=large/bgcol=141414/linkcol=ffffff/tracklist=false/artwork=small/"></iframe>
       <div style="margin-top:10px; font-size:11px;">
         <a href="https://antonelse.bandcamp.com/" target="_blank" rel="noopener" style="color:var(--amber); text-decoration:none;">→ full discography — all albums on Bandcamp</a>
       </div>
@@ -1165,26 +1183,26 @@ footer{
 
     <div class="subsection-head" id="sec-mixes">MIXES</div>
     <div class="bc-grid">
-    <div class="bc-frame">
+    <div class="bc-frame" data-note="180" data-link="https://hearthis.at/antonelse/">
       <div class="bc-label">♪ HEARTHIS.AT</div>
       <iframe title="hearthis.at player" allow="autoplay; encrypted-media; fullscreen" style="border:0; width:100%; height:170px; filter: var(--bc-filter, none);"
-        src="https://hearthis.at/antonelse/embed/?hcolor=&color=&style=2&sub_domain=hearthis.at&auto_play=0&background=141414"></iframe>
+        data-src="https://hearthis.at/antonelse/embed/?hcolor=&color=&style=2&sub_domain=hearthis.at&auto_play=0&background=141414"></iframe>
       <div style="margin-top:10px; font-size:11px;">
         <a href="https://hearthis.at/antonelse/" target="_blank" rel="noopener" style="color:var(--amber); text-decoration:none;">→ all mixes on hearthis.at</a>
       </div>
     </div>
-    <div class="bc-frame">
+    <div class="bc-frame" data-note="180" data-link="https://www.mixcloud.com/antonelse/">
       <div class="bc-label">♪ MIXCLOUD</div>
       <iframe title="Mixcloud player" allow="autoplay; encrypted-media; fullscreen" style="border:0; width:100%; height:180px; filter: var(--bc-filter, none);"
-        src="https://www.mixcloud.com/widget/iframe/?hide_cover=1&light=0&feed=%2Fantonelse%2F"></iframe>
+        data-src="https://www.mixcloud.com/widget/iframe/?hide_cover=1&light=0&feed=%2Fantonelse%2F"></iframe>
       <div style="margin-top:10px; font-size:11px;">
         <a href="https://www.mixcloud.com/antonelse/" target="_blank" rel="noopener" style="color:var(--amber); text-decoration:none;">→ all mixes on Mixcloud</a>
       </div>
     </div>
-    <div class="bc-frame">
+    <div class="bc-frame" data-note="180" data-link="https://soundcloud.com/antonelse">
       <div class="bc-label">♪ SOUNDCLOUD</div>
       <iframe title="SoundCloud player — mixes by antonelse" allow="autoplay; encrypted-media; fullscreen" style="border:0; width:100%; height:300px; filter: var(--bc-filter, none);"
-        src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/antonelse/sets/mixes&color=%23ffffff&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&visual=false"></iframe>
+        data-src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/antonelse/sets/mixes&color=%23ffffff&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&visual=false"></iframe>
       <div style="margin-top:10px; font-size:11px;">
         <a href="https://soundcloud.com/antonelse" target="_blank" rel="noopener" style="color:var(--amber); text-decoration:none;">→ all mixes on SoundCloud</a>
       </div>
@@ -1423,107 +1441,107 @@ const SITE_DATA = {
 
     SOFTWARE: [
       { code: "SMPL_06", meta: "2026", title: "AnDrone.io", note: 300,
-        desc: "A DIY drone synthesizer based on the Axoloti (now Ksoloti) DSP board — MIDI mappings, patches and build guide",
+        desc: "DIY drone synth on the Ksoloti board",
         tags: ["dsp", "midi", "hardware"],
         linkText: "→ view on GitHub", linkUrl: "https://github.com/antonelse/MIDI-mappings-ae/blob/main/axoloti_drone-evolution_uc33e/GUIDE.md" },
       { code: "SMPL_05", meta: "2022–25", title: "Super-Resolution of BVOC Emissions", note: 330,
-        desc: "Official repository of PhD research on super-resolution of biogenic emission maps via deep learning and domain adaptation",
+        desc: "Deep-learning super-resolution of emission maps",
         tags: ["pytorch", "remote-sensing", "super-resolution"],
         linkText: "→ view on GitHub", linkUrl: "https://github.com/polimi-ispl/sr-bvoc" },
       { code: "SMPL_04", meta: "2024", title: "MAGCRN", note: 392,
-        desc: "Spatiotemporal graph neural network framework to forecast NO2 concentration using future covariates",
+        desc: "Graph neural network forecasting NO2",
         tags: ["gnn", "forecasting", "pytorch"],
         linkText: "→ view on GitHub", linkUrl: "https://github.com/polimi-ispl/MAGCRN" },
       { code: "SMPL_03", meta: "2020–21", title: "co²des", note: 440,
-        desc: "Environment for enhanced live coding performances — an interactive installation where the audience shapes the sound through a web app",
+        desc: "Live coding where the audience shapes the sound",
         tags: ["live-coding", "webapp"],
         linkText: "→ view on GitHub", linkUrl: "https://github.com/antonelse/co2des" },
       { code: "SMPL_02", meta: "2021", title: "Analog Shutterino",
-        desc: "Shutter trigger for analog cameras — linear actuator and ultrasonic sensor on Arduino, used as a nighttime phototrap",
+        desc: "Arduino shutter trigger for analog cameras",
         tags: ["arduino", "analog-photography"],
         linkText: "→ link coming soon", linkUrl: "#" },
       { code: "SMPL_01", meta: "2020", title: "toneZ", note: 410,
-        desc: "Browser-based tonnetz diagram viewer for visualizing harmonic relationships in music",
+        desc: "Browser tonnetz viewer",
         tags: ["p5.js", "tone.js"],
         linkText: "→ view on GitHub", linkUrl: "https://github.com/LoreTalone/toneZ/blob/master/README.md" },
     ],
 
     AUDIO: [
       { code: "AUD_07", meta: "2026", title: "somewhen", note: 230,
-        desc: "A nine-track live album recorded in a single take without overdubs, from two sessions in September 2026. Raw and unpolished on purpose.",
+        desc: "Nine-track live album, one take, no overdubs",
         tags: ["dark-ambient", "drone", "improvisation"],
         linkText: "→ listen on Bandcamp", linkUrl: "https://antonelse.bandcamp.com/album/somewhen" },
-      { code: "AUD_06", meta: "2026", title: "Attrito – Interactive Site-Specific Sound Installation", note: 220,
-        desc: "Team project at La Capsula (32-dome loudspeaker system), BASE Milano. Immersive installation on the environmental cost of movement: visitors' motion is tracked in real time and drives spatialization and a reactive audio composition. Spatial audio workflow with Ambisonics. Presented at Linecheck Music Meeting & Festival, Milan.",
+      { code: "AUD_06", meta: "2026", title: "Attrito", note: 220,
+        desc: "Immersive Ambisonics installation driven by visitors' motion",
         tags: ["ambisonics", "installation"],
         linkText: "→ view on Linecheck", linkUrl: "https://www.linecheck.it/meeting/program/360-a-spatial-sound-installation-attrito-supported-by-siae-per-chi-crea/" },
       { code: "AUD_05", meta: "2026", title: "live from giardino", note: 210,
-        desc: "Live album recorded with AnDrone.io, the DIY drone synthesizer built on the Axoloti/Ksoloti DSP board",
+        desc: "Live album with AnDrone.io",
         tags: ["androne.io", "live", "drone-synth"],
         linkText: "→ listen on Bandcamp", linkUrl: "https://antonelse.bandcamp.com/album/live-from-giardino" },
       { code: "AUD_04", meta: "2022", title: "PARADISO", note: 200,
-        desc: "An event about the perception of place stretched over time, in continuous transformation — same event recurring a year apart, always in symbiosis with the Villa Cappuccini garden",
+        desc: "Site-specific event in a garden, a year apart",
         tags: ["site-specific", "performance"],
         linkText: "→ Giardino Villa Cappuccini on Instagram", linkUrl: "https://www.instagram.com/giardinovillacappuccini/" },
       { code: "AUD_03", meta: "2021", title: "MD-SPSI-MKII-ae",
-        desc: "A bunch of drum/synth kits made for the Elektron MachineDrum SPSI MKII, updated periodically",
+        desc: "Drum/synth kits for Elektron MachineDrum",
         tags: ["elektron", "sound-design"],
         linkText: "→ github.com/antonelse/MD-SPSI-MKII-ae", linkUrl: "https://github.com/antonelse/MD-SPSI-MKII-ae" },
       { code: "AUD_02", meta: "2021", title: "sequenze", note: 230,
-        desc: "Ten live-recorded cuts from two semi-lockdown microKorg sessions, picked in chronological order — no overdubs, no post-production, just a rough snapshot of the moment",
+        desc: "Ten live microKorg cuts, no overdubs",
         tags: ["microkorg", "live", "no-overdub"],
         linkText: "→ listen on Bandcamp", linkUrl: "https://antonelse.bandcamp.com/album/sequenze" },
       { code: "AUD_01", meta: "2019–20", title: "Spectral Environment Album Series", note: 220,
-        desc: "Three volumes of ambient audio textures — 20-minute pieces obtained through modular synthesis and time-spectral techniques, using only open-source tools",
+        desc: "Three volumes of ambient textures",
         tags: ["modular-synthesis", "ambient"],
         linkText: "→ listen on Bandcamp", linkUrl: "https://antonelse.bandcamp.com/album/spectral-environment-iii" },
     ],
 
     MIXES: [
       { code: "MIX_03", meta: "2020", title: "COVID-19 Mixtapes", note: 180,
-        desc: "A series of live-streamed DJ sessions from home, bringing together a community of friends who shared a deep connection with music during lockdown isolation",
+        desc: "Live-streamed lockdown DJ sessions with friends",
         tags: ["live-stream", "dj-set"],
         linkText: "→ listen on Mixcloud", linkUrl: "https://www.mixcloud.com/antonelse/playlists/covid-19-mixtapes-%E3%83%84-%E3%83%84-%E3%83%84/" },
       { code: "MIX_02", meta: "2019", title: "HZZØ x RadioCULT", note: 180,
-        desc: "Best of the month selecta — mixtape series for HZZØ, a show by antonelse and Mattia De Virgiliis on RadioCULT",
+        desc: "Monthly best-of mixtape for HZZØ",
         tags: ["radio", "dj-set"],
         linkText: "→ listen on Mixcloud", linkUrl: "https://www.mixcloud.com/antonelse/playlists/hzz%C3%B8-x-radiocult-mixtapes-%E3%83%84-%E3%83%84-%E3%83%84/" },
       { code: "MIX_01", meta: "2017", title: "HZZØ x NSV x Rocket Radio", note: 180,
-        desc: "Best of the month selecta — mixtape series for HZZØ, a show by antonelse and Mattia De Virgiliis on Rocket Radio",
+        desc: "Monthly best-of mixtape on Rocket Radio",
         tags: ["radio", "dj-set"],
         linkText: "→ listen on Rocket Radio", linkUrl: "https://www.rocketradiolive.com/series/nsv" },
     ],
 
     VIDEO: [
       { code: "VID_06", meta: "2026", title: "MISENITHE RESORT26", note: 280,
-        desc: "Soundtrack for a commercial for the brand Misenithe",
+        desc: "Soundtrack for a brand commercial",
         tags: ["soundtrack", "commercial"],
         linkText: "→ watch on YouTube", linkUrl: "https://www.youtube.com/watch?v=2ihhewp-yWQ" },
       { code: "VID_05", meta: "2022", title: "Circostanziatamente", note: 260,
-        desc: "A short film from Rainwave Studio, presented at the FiascaParty 2022 in Oppido Lucano, PZ, Italy",
+        desc: "Short film by Rainwave Studio",
         tags: ["short-film"],
         linkText: "→ watch on YouTube", linkUrl: "https://youtu.be/lJuZkTODGLM" },
       { code: "VID_04", meta: "2022", title: "Eating The Sun", note: 240,
-        desc: "Soundtrack for an installation by Cristiano Corbucci presented in Assisi for the Fondo Ambiente Italiano (FAI) Days",
+        desc: "Soundtrack for an installation, FAI Days Assisi",
         tags: ["soundtrack", "installation"],
         linkText: "→ watch on Vimeo", linkUrl: "https://vimeo.com/707512578" },
       { code: "VID_03", meta: "2022", title: "Along The Border", note: 220,
-        desc: "Soundtrack for a mini-documentary showing the exodus of Ukrainian refugees along the border",
+        desc: "Soundtrack for a mini-doc on Ukrainian refugees",
         tags: ["soundtrack", "documentary"],
         linkText: "→ watch on YouTube", linkUrl: "https://www.youtube.com/watch?v=xO2QTLNfX4M" },
       { code: "VID_02", meta: "2022", title: "METRO", note: 200,
-        desc: "Soundtrack and technical assistant for a short footage selected at UFFA! (Urbino Festival di Film Amatoriali) 2022",
+        desc: "Soundtrack for a short at UFFA! 2022",
         tags: ["soundtrack", "short-film"],
         linkText: "→ link coming soon", linkUrl: "#" },
       { code: "VID_01", meta: "2021", title: "Ozne Production — Audio Assistant", note: 180,
-        desc: "Audio and technical assistant for Ozne Production",
+        desc: "Audio and technical assistance",
         tags: ["audio-post"],
         linkText: "→ link coming soon", linkUrl: "#" },
     ],
 
     IMAGES: [
       { code: "GALLERY", meta: "Behance", title: "Behance Portfolio",
-        desc: "A visual archive of digital/analog brutalism, architecture and the aesthetics that stick with me",
+        desc: "Digital/analog brutalism and architecture",
         linkText: "→ view on Behance", linkUrl: "https://www.behance.net/antonelse" },
     ],
   },
@@ -1532,40 +1550,40 @@ const SITE_DATA = {
 
     CODING: [
       { code: "STARS", meta: "GitHub", title: "Starred Repos",
-        desc: "Repos I've starred over the years — tools, libraries and projects worth remembering",
+        desc: "Repos worth remembering",
         linkText: "→ view on GitHub", linkUrl: "https://github.com/antonelse?tab=stars" },
     ],
 
     VISUALIZING: [
       { code: "ARCHIVE", meta: "Instagram", title: "___d.kun",
-        desc: "A container of cover art from the records I've listened to over the years",
+        desc: "Cover art from records I've listened to",
         linkText: "→ view on Instagram", linkUrl: "https://www.instagram.com/___d.kun/" },
     ],
 
     LISTENING: [
       { code: "MIXES", meta: "SoundCloud", title: "thefavela",
-        desc: "Mixes I keep coming back to — the ones shaping what I listen to right now",
+        desc: "Mixes I keep coming back to",
         linkText: "→ listen on SoundCloud", linkUrl: "https://soundcloud.com/thefavela" },
       { code: "COLLECTION", meta: "Bandcamp", title: "Bandcamp Collection",
-        desc: "Albums I've bought — a running log of textures and rhythms that keep pulling me back in",
+        desc: "Albums I've bought",
         linkText: "→ view on Bandcamp", linkUrl: "https://bandcamp.com/antonelse" },
       { code: "COLLECTION", meta: "Discogs", title: "Discogs Collection",
-        desc: "Vinyl I own — sleeves and grooves that reward slow, deliberate listening",
+        desc: "Vinyl I own",
         linkText: "→ view on Discogs", linkUrl: "https://www.discogs.com/user/AntonElse/collection" },
     ],
 
     WISHING: [
       { code: "WISH", meta: "Bandcamp", title: "Bandcamp Wishlist",
-        desc: "Records I've been meaning to pick up — updated whenever something new catches my ear",
+        desc: "Records I want next",
         linkText: "→ view on Bandcamp", linkUrl: "https://bandcamp.com/antonelse/wishlist" },
       { code: "WANT", meta: "Discogs", title: "Discogs Wantlist",
-        desc: "Vinyl I'm hunting for — the kind of pressings that reward patience and a good needle",
+        desc: "Vinyl I'm hunting for",
         linkText: "→ view on Discogs", linkUrl: "https://www.discogs.com/wantlist?user=antonelse" },
     ],
 
     DIGGING: [
       { code: "CRATES", meta: "antonelse.github.io", title: "Crates",
-        desc: "Short write-ups, running lists and odds and ends, blog-style — whatever I'm digging through, curious about or want to remember, added to whenever something new comes up",
+        desc: "Write-ups and lists, added over time",
         linkText: "→ browse", linkUrl: "crates.html" },
     ],
   },
@@ -1781,7 +1799,7 @@ const SITE_DATA = {
     if(!muted) ctx(); // unlock audio context on user gesture
   });
 
-  document.querySelectorAll('#workRows tr, #eduRows tr, #pubRows tr, #awardRows tr, .sample').forEach(el=>{
+  document.querySelectorAll('#workRows tr, #eduRows tr, #pubRows tr, #awardRows tr, .sample, .bc-frame').forEach(el=>{
     const note = parseFloat(el.getAttribute('data-note')) || 220;
     el.addEventListener('mouseenter', ()=> blip(note));
     el.addEventListener('click', (e)=>{
@@ -2454,6 +2472,151 @@ const SITE_DATA = {
 
   document.addEventListener('mouseleave', ()=> cursor.classList.remove('is-active'));
   document.addEventListener('mouseenter', ()=> cursor.classList.add('is-active'));
+})();
+
+// ---- Generative background: a very faint Brian's Brain cellular automaton ----
+// Off -> on if exactly 2 neighbours are on; on -> dying -> off. Click the empty
+// side margins to drop a few live cells in. Deliberately does not follow the OS
+// "Reduce motion" setting: it is ~7% opacity decoration, and the rest of the
+// page (lissajous, playhead, screensaver) animates regardless anyway.
+(function(){
+  const canvas = document.getElementById('bgCA');
+  if(!canvas) return;
+  const CELL = 6;         // CSS px per cell (CRT scanlines repeat every 3px)
+  const FPS = 8;
+  const DENSITY = 0.10;   // initial / refill density
+
+  const ctx = canvas.getContext('2d');
+  const pal = new Uint32Array(3);   // 0 off, 1 firing, 2 dying -> packed RGBA
+  let cols = 0, rows = 0, grid = null, next = null, img = null, px = null;
+
+  // Grid only ever grows (window resized bigger); existing cells are kept and
+  // the newly exposed area is seeded.
+  function alloc(c, r){
+    const g = new Uint8Array(c * r);
+    const oc = cols, or = rows;
+    if(grid){
+      const mc = Math.min(c, oc), mr = Math.min(r, or);
+      for(let y = 0; y < mr; y++) g.set(grid.subarray(y * oc, y * oc + mc), y * c);
+    }
+    for(let y = 0; y < r; y++) for(let x = 0; x < c; x++){
+      if((x >= oc || y >= or) && Math.random() < DENSITY) g[y * c + x] = 1;
+    }
+    grid = g; next = new Uint8Array(c * r);
+    cols = c; rows = r;
+    canvas.width = cols; canvas.height = rows;
+    canvas.style.width = cols * CELL + 'px';
+    canvas.style.height = rows * CELL + 'px';
+    img = ctx.createImageData(cols, rows);
+    px = new Uint32Array(img.data.buffer);
+  }
+
+  // Cell colour = --lcd (theme text colour); alpha tells firing from dying.
+  function buildPal(){
+    const raw = getComputedStyle(document.body).getPropertyValue('--lcd').trim();
+    let r = 216, g = 216, b = 216;
+    const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(raw);
+    if(m){
+      let h = m[1];
+      if(h.length === 3) h = h.split('').map(ch => ch + ch).join('');
+      r = parseInt(h.slice(0, 2), 16); g = parseInt(h.slice(2, 4), 16); b = parseInt(h.slice(4, 6), 16);
+    }
+    const rgba = (a) => ((a << 24) | (b << 16) | (g << 8) | r) >>> 0;
+    pal[0] = 0; pal[1] = rgba(255); pal[2] = rgba(90);
+  }
+
+  function draw(){
+    for(let i = 0; i < grid.length; i++) px[i] = pal[grid[i]];
+    ctx.putImageData(img, 0, 0);
+  }
+
+  function seedBlob(cx, cy, rad, p){
+    for(let y = -rad; y <= rad; y++) for(let x = -rad; x <= rad; x++){
+      if(Math.random() < p){
+        const gx = ((cx + x) % cols + cols) % cols, gy = ((cy + y) % rows + rows) % rows;
+        grid[gy * cols + gx] = 1;
+      }
+    }
+  }
+
+  function step(){
+    let on = 0;
+    for(let y = 0; y < rows; y++){
+      const ym = ((y - 1 + rows) % rows) * cols, y0 = y * cols, yp = ((y + 1) % rows) * cols;
+      for(let x = 0; x < cols; x++){
+        const i = y0 + x, s = grid[i];
+        let v = 0;
+        if(s === 1) v = 2;
+        else if(s === 0){
+          const xm = x === 0 ? cols - 1 : x - 1, xp = x === cols - 1 ? 0 : x + 1;
+          const n = (grid[ym + xm] === 1) + (grid[ym + x] === 1) + (grid[ym + xp] === 1)
+                  + (grid[y0 + xm] === 1) + (grid[y0 + xp] === 1)
+                  + (grid[yp + xm] === 1) + (grid[yp + x] === 1) + (grid[yp + xp] === 1);
+          if(n === 2) v = 1;
+        }
+        next[i] = v;
+        if(v === 1) on++;
+      }
+    }
+    const t = grid; grid = next; next = t;
+    // Keep it alive: refill with a few random patches when nearly empty.
+    if(on < cols * rows * 0.003){
+      for(let k = 0; k < 4; k++) seedBlob((Math.random() * cols) | 0, (Math.random() * rows) | 0, 8, 0.5);
+    }
+  }
+
+  // Re-colour when the theme toggles (body.theme-light).
+  new MutationObserver(()=>{ buildPal(); draw(); }).observe(document.body, {attributes:true, attributeFilter:['class']});
+
+  let rt;
+  window.addEventListener('resize', ()=>{
+    clearTimeout(rt);
+    rt = setTimeout(()=>{
+      const c = Math.ceil(innerWidth / CELL), r = Math.ceil(innerHeight / CELL);
+      if(c > cols || r > rows){ alloc(Math.max(c, cols), Math.max(r, rows)); draw(); }
+    }, 150);
+  });
+
+  document.addEventListener('pointerdown', (e)=>{
+    if(e.target !== document.body && e.target !== document.documentElement) return;
+    seedBlob(Math.floor(e.clientX / CELL), Math.floor(e.clientY / CELL), 3, 0.55);
+  });
+
+  alloc(Math.ceil(innerWidth / CELL), Math.ceil(innerHeight / CELL));
+  buildPal();
+  for(let i = 0; i < grid.length; i++) grid[i] = Math.random() < DENSITY ? 1 : 0;
+  // Warm up so the first paint already looks "in progress" rather than random noise.
+  for(let i = 0; i < 40; i++) step();
+  draw();
+
+  let lastT = 0;
+  (function frame(t){
+    requestAnimationFrame(frame);
+    if(document.hidden || t - lastT < 1000 / FPS) return;
+    lastT = t;
+    step(); draw();
+  })(0);
+})();
+
+// ---- Lazy player embeds ----
+// The four iframes in PROJECTS (Bandcamp, hearthis, Mixcloud, SoundCloud) are
+// third-party pages worth ~55 MB of RAM each, and they sit in a section that
+// starts collapsed. They carry `data-src` instead of `src` and only get loaded
+// the first time the section is opened (by header click, ALL, menu or #hash).
+(function(){
+  const sec = document.getElementById('sec-projects');
+  if(!sec) return;
+  const load = ()=>{
+    sec.querySelectorAll('iframe[data-src]').forEach(f=>{
+      f.src = f.dataset.src;
+      f.removeAttribute('data-src');
+    });
+  };
+  if(!sec.classList.contains('collapsed')){ load(); return; }
+  const mo = new MutationObserver(()=>{
+    if(!sec.classList.contains('collapsed')){ load(); mo.disconnect(); }
+  });
+  mo.observe(sec, {attributes:true, attributeFilter:['class']});
 })();
 </script>
 

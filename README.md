@@ -98,6 +98,23 @@ jump link in `<nav class="crate-nav">`; to add an entry, copy an
   in the STATS card either way, just not editable from the topbar.
 - **Lissajous** (`LJ`): drag the mouse over the canvas to change the a:b
   ratio; phase drifts slowly on its own for extra shape variety. - After ~60s idle, an ASCII tunnel screensaver kicks in; any input dismisses it.
+- **Generative background**: a `<canvas id="bgCA">` fixed behind the page runs
+  a Brian's Brain cellular automaton (off → on with exactly 2 firing
+  neighbours; on → dying → off) — 6px cells, ~8 fps, in the theme's `--lcd`
+  colour, at 7% opacity (`#bgCA { opacity }` in the CSS; the cell size, FPS and
+  density are constants at the top of the script). Clicking the empty side
+  margins drops a few live cells. It deliberately ignores the OS "Reduce
+  motion" setting (very faint decoration, and the rest of the page animates
+  regardless); to honour it, skip the `requestAnimationFrame` loop when
+  `matchMedia('(prefers-reduced-motion: reduce)').matches`. `.screen` is
+  `position:relative; z-index:1` so the page stacks above the canvas. Code: the
+  "Generative background" block at the end of the last `<script>`.
+- **Lazy player embeds**: the four iframes in PROJECTS (Bandcamp, hearthis,
+  Mixcloud, SoundCloud) use `data-src` instead of `src` and are only loaded
+  the first time the PROJECTS section is opened (header click, ALL or menu) —
+  each is a full third-party page worth ~55 MB of RAM, and the section starts
+  collapsed. To add another embed there, give it `data-src` too. Script: the
+  "Lazy player embeds" block at the end of the last `<script>`.
 - Top bar **MUTE/SOUND** and **REC ■** aren't what they look like: sound is
   off by default and just adds synth blips on hover, REC is purely decorative
   (no actual recording).
