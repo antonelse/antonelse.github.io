@@ -137,7 +137,11 @@ jump link in `<nav class="crate-nav">`; to add an entry, copy an
   Breakpoints remain only for *layout* (columns, tracker reflow under 480px, the
   phone-only LIST toggle).
 - **Lissajous** (`LJ`): drag the mouse over the canvas to change the a:b
-  ratio; phase drifts slowly on its own for extra shape variety. - After ~60s idle, an ASCII tunnel screensaver kicks in; any input dismisses it.
+  ratio (1–8 on each axis); phase drifts slowly on its own for extra shape variety.
+  The default is x 6.70 / y 6.80 (`DEFAULT_A` / `DEFAULT_B` in its script, plus the
+  two starting numbers in the formula markup); it eases back to it when the pointer
+  leaves the canvas or the touch ends.
+- After ~60s idle, an ASCII tunnel screensaver kicks in; any input dismisses it.
 - **Generative background**: a `<canvas id="bgCA">` fixed behind the page runs
   a Brian's Brain cellular automaton (off → on with exactly 2 firing
   neighbours; on → dying → off) — 6px cells, ~8 fps, in the theme's `--lcd`
@@ -149,6 +153,12 @@ jump link in `<nav class="crate-nav">`; to add an entry, copy an
   `matchMedia('(prefers-reduced-motion: reduce)').matches`. `.screen` is
   `position:relative; z-index:1` so the page stacks above the canvas. Code: the
   "Generative background" block at the end of the last `<script>`.
+- **"Screen" blocks**: the name header, the STACK / YRS_EXP / STATUS bar, the
+  Lissajous box and the contacts box are drawn with `--bg-screen` — pure black in
+  the dark theme (a notch blacker than the `#0a0a0a` page, so they read as opaque
+  display windows against the translucent grey cards) and pure white in the light
+  theme. They're opaque, so the background automaton doesn't show through them.
+  Change the variable in `:root` / `body.theme-light` to re-tone all four at once.
 - **Translucent cards**: the PROJECTS and INFLUENCES cards (`.sample`, and the MIXES
   `.bc-frame` cards) are drawn at `--card-alpha` opacity — 60% in both themes (one
   variable per theme, so they can differ: it was 45% in the dark one before) — so

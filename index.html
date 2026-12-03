@@ -107,6 +107,7 @@
   --grid: rgba(255,255,255,0.08);
   --bc-filter: none;
   --card-alpha: 60%;   /* PROJECTS/INFLUENCES cards: how opaque (the rest shows the automaton through) */
+  --bg-screen: #000000; /* "display" blocks (name header, stats, Lissajous, contacts): blacker than the page */
   --topbar-text: #0a0a0a;
   /* Elektron: pixel display font, reserved for short UI labels/titles at 13px+ */
   --font-display: 'Elektron', 'Courier New', monospace;
@@ -152,6 +153,7 @@ body.theme-light{
   --grid: rgba(0,0,0,0.06);
   --bc-filter: none;
   --card-alpha: 60%;   /* light theme: kept separate so it can differ from the dark one */
+  --bg-screen: #ffffff; /* light theme: the white counterpart of the dark theme's black screens */
   --topbar-text: #ffffff;
 }
 
@@ -416,6 +418,7 @@ body.theme-light #bgCA{ opacity: 0.13; }
   margin-top: 14px;
   padding: 18px 16px;
   position:relative;
+  background: var(--bg-screen);
   box-shadow: 0 0 20px rgba(255,255,255,0.15) inset;
 }
 .rowlabel{
@@ -515,7 +518,7 @@ body.theme-light #bgCA{ opacity: 0.13; }
   border: 1px solid var(--lcd-dim);
 }
 .stat{
-  background: var(--bg2);
+  background: var(--bg-screen);
   padding: 8px 10px;
   border-right: 1px solid var(--lcd-dim);
 }
@@ -895,6 +898,7 @@ body:not(.theme-light) .bc-soundcloud{ filter: invert(0.92) hue-rotate(180deg) !
   max-width: 640px;
   padding: 12px 16px 14px;
   border: 2px solid var(--lcd);
+  background: var(--bg-screen);
   transition: box-shadow 0.1s, border-color 0.1s;
 }
 .contact .phrase-body{
@@ -1164,10 +1168,10 @@ footer{
   <div class="phrase" id="sec-lissajous">
     <div class="phrase-head" role="button" tabindex="0" aria-expanded="true"><span class="idx">00</span> /LJ<span class="collapse-arrow">▾</span></div>
     <div class="phrase-body">
-    <div style="border:1px solid var(--lcd-dim); background:var(--bg2); padding:8px;">
+    <div style="border:1px solid var(--lcd-dim); background:var(--bg-screen); padding:8px;">
       <canvas id="lissajous" style="width:100%; height:190px; display:block; cursor:crosshair;" aria-hidden="true"></canvas>
       <div class="lj-formula">
-        x(θ) = sin(<span id="freqXVal">2.1</span>θ + φ)&nbsp;&nbsp;&nbsp;y(θ) = sin(<span id="freqYVal">6.5</span>θ)
+        x(θ) = sin(<span id="freqXVal">6.7</span>θ + φ)&nbsp;&nbsp;&nbsp;y(θ) = sin(<span id="freqYVal">6.8</span>θ)
       </div>
     </div>
     </div>
@@ -1826,9 +1830,12 @@ const SITE_DATA = {
     const POINTS = 220;     // trace resolution
     let t = 0;
 
-    // mouse-reactive frequency ratios (a:b) driven by X/Y position only, eased
-    let targetFreqA = 2.10, targetFreqB = 6.50;
-    let freqA = 2.10, freqB = 6.50;
+    // mouse-reactive frequency ratios (a:b) driven by X/Y position only, eased.
+    // The defaults are what you see on load and what it eases back to when the
+    // pointer leaves the canvas / the touch ends.
+    const DEFAULT_A = 6.70, DEFAULT_B = 6.80;
+    let targetFreqA = DEFAULT_A, targetFreqB = DEFAULT_B;
+    let freqA = DEFAULT_A, freqB = DEFAULT_B;
     let phaseClock = 0; // slowly oscillates the phase offset for extra shape variety
 
     const freqXEl = document.getElementById('freqXVal');
@@ -1842,14 +1849,14 @@ const SITE_DATA = {
       targetFreqB = 1 + ny * 7;      // 1..8, continuous
     }
     canvas.addEventListener('mousemove', (e)=> updateFromPointer(e.clientX, e.clientY));
-    canvas.addEventListener('mouseleave', ()=>{ targetFreqA = 2.10; targetFreqB = 6.50; });
+    canvas.addEventListener('mouseleave', ()=>{ targetFreqA = DEFAULT_A; targetFreqB = DEFAULT_B; });
     canvas.addEventListener('touchmove', (e)=>{
       if(e.touches && e.touches[0]){
         updateFromPointer(e.touches[0].clientX, e.touches[0].clientY);
         e.preventDefault();
       }
     }, {passive:false});
-    canvas.addEventListener('touchend', ()=>{ targetFreqA = 2.10; targetFreqB = 6.50; });
+    canvas.addEventListener('touchend', ()=>{ targetFreqA = DEFAULT_A; targetFreqB = DEFAULT_B; });
 
     function getLcdColor(){
       const cs = getComputedStyle(document.body);
