@@ -117,10 +117,25 @@ jump link in `<nav class="crate-nav">`; to add an entry, copy an
   follows header clicks and menu jumps. Click a section header to toggle just
   that one. MENU is an outlined chip that fills while the dropdown is open;
   the other chips are filled when on (CRT, and theme when light).
-- **Topbar** has two groups: MENU/ALL on the left, theme/CRT/REC on the
-  right. It stays on a single row from ~340px up (on phones, ≤640px, the
-  decorative REC ■ and its separator are hidden to make that fit); below
-  ~340px the two groups don't fit side by side and wrap onto two rows.
+- **Topbar** has two groups: MENU/ALL on the left, theme/CRT/REC on the right. It
+  never rearranges or wraps: everything in it is fluid (font, letter-spacing, gaps
+  and padding scale with the window, see "Fluid type" below) and, when the bar's
+  own width runs out, the least important parts give way in place, driven by
+  `@container tb` rules on `.topbar-controls` (thresholds in the CSS next to the
+  `pointer:coarse` block, measured to keep ≥25px free between the two groups):
+  REC loses its word (≈460px window), then disappears (≈380px), then the theme and
+  CRT chips become icon-only (≈340px and ≈300px). Down to 280px it stays on one row;
+  `flex-wrap` is only a last-resort fallback. The labels that can collapse are
+  `.rec-word` and `.lbl` inside `#themeBtn` / `#crtBtn` (the theme script updates
+  `.ico` and `.lbl` separately).
+- **Fluid type**: font sizes, letter-spacing and the topbar's gaps/padding are CSS
+  variables defined once in `:root` (`--fs-title`, `--fs-topbar`, `--fs-card-title`…)
+  as `clamp(phone, a + b·vw, desktop)`: they move linearly between the phone value
+  (at 400px, 340px for the title) and the desktop value (from 900px up), so
+  nothing jumps at a breakpoint (before, ~everything changed in a single pixel at
+  640px). To change a size, edit the variable's two endpoints — the middle follows.
+  Breakpoints remain only for *layout* (columns, tracker reflow under 480px, the
+  phone-only LIST toggle).
 - **Lissajous** (`LJ`): drag the mouse over the canvas to change the a:b
   ratio; phase drifts slowly on its own for extra shape variety. - After ~60s idle, an ASCII tunnel screensaver kicks in; any input dismisses it.
 - **Generative background**: a `<canvas id="bgCA">` fixed behind the page runs
@@ -165,12 +180,16 @@ jump link in `<nav class="crate-nav">`; to add an entry, copy an
   players are cross-origin iframes that swallow all mouse events (the page
   doesn't even get `mouseover`), so cards that hold a player (`.has-embed`,
   `.bc-frame`) and a 48px halo around them use the system pointer too.
-- **Phones (≤640px)**: touch targets are ≥33px (topbar chips, section headers
-  ~38px, view toggles), nothing is below 10px and running text is 11–12px.
+- **Touch devices** (`@media (pointer:coarse)`, not window width): touch targets are
+  ≥33px (topbar chips, MENU, section headers ~41px, view toggles, card links). It
+  follows the input device on purpose, so a narrow desktop window keeps the compact
+  desktop sizes. Text never goes below 10px (running text 11–13px, fluid).
   Below 480px the four-column tracker tables (EXPERIENCE, EDUCATION,
   PUBLICATIONS, AWARDS) reflow into stacked rows (step | role + org | period,
   description underneath) because their min-content width (~375px) would
-  otherwise be clipped by `.phrase-body { overflow:hidden }`.
+  otherwise be clipped by `.phrase-body { overflow:hidden }`. `text-size-adjust`
+  is 100% so iOS/Android don't inflate text on rotation, and the ASCII screensaver
+  tunnel and the Save & Exit logo scale with the window (`font-size:min(Npx, Mvw)`).
 - Top bar **REC ■** is purely decorative (no actual recording). The site has
   no audio of its own any more (the old PLAY/MUTE/BPM/level-meter tracker
   controls, hover synth blips and arrow-key row cursor were removed); sound
