@@ -1,9 +1,9 @@
 # antonelse portfolio — deploy instructions
 
-Single-file site: everything is in `index.html` (fonts, favicon, avatar images
-embedded as base64). No build step, no dependencies. `attribution.html`,
-`privacy.html` and `crates.html` are separate standalone pages that share the
-same embedded fonts/theme.
+One-page site: everything is in `index.html` (HTML, CSS, JS, favicon and avatar
+images embedded as base64) plus the self-hosted fonts in `fonts/`. No build step,
+no dependencies. `attribution.html`, `privacy.html` and `crates.html` are separate
+standalone pages that share the same fonts (cached across pages) and theme.
 
 ## Deploy on GitHub Pages
 
@@ -12,7 +12,8 @@ same embedded fonts/theme.
    `.../<repo-name>/` instead).
 2. Push these files to the repo root: `index.html`, `og-image.png`,
    `robots.txt`, `sitemap.xml`, `attribution.html`, `privacy.html`,
-   `crates.html`, `antonio_giganti_cv_2026.pdf` (the CV download button in the About section links to it).
+   `crates.html`, the `fonts/` folder (the pages won't render the right fonts
+   without it) and `antonio_giganti_cv_2026.pdf` (the CV download button in the About section links to it).
 3. **Settings → Pages → Source**: Deploy from a branch, `main`, `/ (root)`.
 4. Live in a minute or two, at the URL GitHub shows you.
 
@@ -85,6 +86,18 @@ jump link in `<nav class="crate-nav">`; to add an entry, copy an
 
 ## Page behavior, good to know
 
+- **Theme**: dark or light. The starting theme is the one saved by the theme
+  button (`localStorage.theme`), else the OS preference (`prefers-color-scheme`);
+  a tiny inline script at the top of `<body>` applies it before first paint (no
+  flash) and the button/`<meta name="theme-color">` follow. The secondary pages
+  (attribution, privacy, crates) have the same light variables and follow the
+  saved choice, without a button of their own. Nothing else is stored.
+- **No JavaScript**: the sections are rendered from `SITE_DATA` by script (and
+  the name in the header is typed in by script), so a `<noscript>` block under the
+  topbar gives the name, contact, CV and the main links, and a `<noscript>` style
+  in `<head>` shows the name in the header.
+- **"Coming soon" cards**: an entry with `linkUrl: "#"` shows its `linkText` as
+  plain text (not a link, no pointer cursor, no hover highlight).
 - **Navmenu**: all sections start collapsed; the active link tracks a fixed
   reference line near the top of the viewport as you scroll (not a plain
   visibility check, so it stays correct even when sections have very
@@ -192,7 +205,7 @@ jump link in `<nav class="crate-nav">`; to add an entry, copy an
   widget has no dark theme, so in the dark theme it is inverted with a CSS
   filter (`.bc-soundcloud`) and asked for a black accent (`color=%23000000`,
   which the inversion turns white); in the light theme it is left as is.
-- **Cursor**: the pixel arrow replaces the system pointer only while it is
+- **Cursor** (same logic in the three secondary pages): the pixel arrow replaces the system pointer only while it is
   tracking the mouse (`html.cursor-on`); otherwise — before the first move,
   after leaving/blurring the window — the system pointer stays visible. Embedded
   players are cross-origin iframes that swallow all mouse events (the page
@@ -225,7 +238,8 @@ jump link in `<nav class="crate-nav">`; to add an entry, copy an
 
 | File | Purpose |
 |---|---|
-| `index.html` | Entire site — HTML, CSS, JS, fonts, favicon, avatar images |
+| `index.html` | Entire site — HTML, CSS, JS, favicon, avatar images (fonts are in `fonts/`) |
+| `fonts/` | Self-hosted fonts (JetBrains Mono 400 + 600 as woff2, Elektron Pixel as ttf) shared by all four pages, plus a README with sources and licenses |
 | `attribution.html` | Credits page — fonts owed (license requirement) + inspiration links |
 | `privacy.html` | Privacy policy — plain description of what the site does/doesn't collect |
 | `crates.html` | Running, open-ended lists (not SITE_DATA-driven, see "Crates page" above) |
@@ -235,15 +249,17 @@ jump link in `<nav class="crate-nav">`; to add an entry, copy an
 
 ## Credits / licenses
 
-- **Elektron Pixel Font** (display font, embedded in every HTML file) — © 2008
+- **Elektron Pixel Font** (display font, `fonts/elektron-pixel.ttf`) — © 2008
   savingaurora, [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/),
   via [FontStruct](http://fontstruct.com/fontstructions/show/70152/elektron-pixel-font).
   Unofficial fan recreation, not affiliated with Elektron (the company).
   Attribution required by the license — kept both here and on the live
   `attribution.html` page; keep this note if you redistribute the site.
-- **JetBrains Mono** (body font) — [SIL OFL 1.1](https://scripts.sil.org/OFL),
-  no attribution required. Self-hosted as base64-embedded woff2 in every HTML
-  file (not loaded from Google Fonts) so no visitor data is sent to Google on
-  page load.
+- **JetBrains Mono** (body font, `fonts/jetbrains-mono-400.woff2` and `-600`) —
+  [SIL OFL 1.1](https://scripts.sil.org/OFL), no attribution required.
+  Self-hosted on the same origin (not loaded from Google Fonts) so no visitor
+  data is sent to Google on page load. Only the weights the site actually uses
+  are shipped (the 500 weight and the italic were embedded before but never
+  rendered).
 - No repo-wide LICENSE file: this is a personal portfolio with personal bio,
   photos and CV content, not open-source software — all rights reserved.
