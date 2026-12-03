@@ -106,6 +106,7 @@
   --amber: #ffffff;
   --grid: rgba(255,255,255,0.08);
   --bc-filter: none;
+  --card-alpha: 60%;   /* PROJECTS/INFLUENCES cards: how opaque (the rest shows the automaton through) */
   --topbar-text: #0a0a0a;
   /* Elektron: pixel display font, reserved for short UI labels/titles at 13px+ */
   --font-display: 'Elektron', 'Courier New', monospace;
@@ -150,6 +151,7 @@ body.theme-light{
   --amber: #000000;
   --grid: rgba(0,0,0,0.06);
   --bc-filter: none;
+  --card-alpha: 60%;   /* light theme: kept separate so it can differ from the dark one */
   --topbar-text: #ffffff;
 }
 
@@ -652,6 +654,10 @@ body.theme-light #bgCA{ opacity: 0.13; }
 /* a margin at the top of a column is dropped by the browser, so heads would
    misalign by 4px between columns: use the container's padding instead */
 .inf-group .subsection-head{ margin-top: 0; }
+/* Inside an Influences column the cards stack one under the other: without this the
+   wide-screen "3 columns" rule for .samples would squeeze three cards into each
+   ~300px column. */
+.inf-group .samples{ grid-template-columns: 1fr; }
 @media (min-width:641px) and (max-width:895px){
   .inf-groups{ column-count: 2; }
 }
@@ -674,6 +680,7 @@ body.theme-light #bgCA{ opacity: 0.13; }
   border: 1px solid var(--lcd-dim);
   padding: 12px;
   background: var(--bg2);
+  background: color-mix(in srgb, var(--bg2) var(--card-alpha), transparent);
   cursor:pointer;
   transition: box-shadow 0.1s, border-color 0.1s;
 }
@@ -820,6 +827,7 @@ body.theme-light #bgCA{ opacity: 0.13; }
 .bc-frame{
   border: 1px solid var(--lcd-dim);
   background: var(--bg2);
+  background: color-mix(in srgb, var(--bg2) var(--card-alpha), transparent);
   padding: 12px;
   margin-bottom: 12px;
   border-radius: 0;   /* square, like the .sample cards it sits next to */

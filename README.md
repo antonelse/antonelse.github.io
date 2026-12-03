@@ -149,6 +149,14 @@ jump link in `<nav class="crate-nav">`; to add an entry, copy an
   `matchMedia('(prefers-reduced-motion: reduce)').matches`. `.screen` is
   `position:relative; z-index:1` so the page stacks above the canvas. Code: the
   "Generative background" block at the end of the last `<script>`.
+- **Translucent cards**: the PROJECTS and INFLUENCES cards (`.sample`, and the MIXES
+  `.bc-frame` cards) are drawn at `--card-alpha` opacity — 60% in both themes (one
+  variable per theme, so they can differ: it was 45% in the dark one before) — so
+  the automaton shows through faintly. It costs nothing (no `backdrop-filter`); to make the cards
+  more or less see-through, change the variable in `:root` / `body.theme-light`.
+  Inside an Influences column the cards stack (`.inf-group .samples { 1fr }`),
+  otherwise the wide-screen "3 columns" rule for `.samples` would squeeze three
+  cards into each ~300px column.
 - **Lazy player embeds**: every iframe in PROJECTS (the three MIXES players and
   the Bandcamp player of each release) uses `data-src` instead of `src` and is
   loaded only when it comes within ~400px of the viewport (IntersectionObserver).
