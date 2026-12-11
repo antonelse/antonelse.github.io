@@ -5,6 +5,16 @@ images embedded as base64) plus the self-hosted fonts in `fonts/`. No build step
 no dependencies. `attribution.html`, `privacy.html` and `crates.html` are separate
 standalone pages that share the same fonts (cached across pages) and theme.
 
+## Teletext edition (GIGANTEXT)
+
+An alternative version of the site laid out as a teletext service (page numbers, coloured fastext keys, Mode 7 font, CRT look):
+**https://antonelse.github.io/teletext/**
+
+It lives in the `teletext/` folder of this repo, is plain HTML + JavaScript with no build step, and reads its content from the `SITE_DATA`
+in this `index.html`. A daily GitHub Action (`.github/workflows/sync-teletext.yml`) refreshes the content, mixes, albums and daily picks, and
+`.github/workflows/test-teletext.yml` tests it. Details, data sources and what to do by hand (e.g. feeding Bandcamp links) are in
+[`teletext/README.md`](teletext/README.md).
+
 ## Deploy on GitHub Pages
 
 1. Create a **public** repo named `antonelse.github.io` (gives you the root
