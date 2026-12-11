@@ -307,7 +307,7 @@
   const contactLines = [
     ln('CONTACT', 'head'), gap(),
     ln('MAIL  antonelse@proton.me', 'link', { href: 'mailto:antonelse@proton.me' }),
-    ln('CV    ► antonio_giganti_cv_2026.pdf', 'ext', { href: 'antonio_giganti_cv_2026.pdf' }), gap(),
+    ln('CV    ► antonio_giganti_cv_2026.pdf', 'ext', { href: 'https://antonelse.github.io/antonio_giganti_cv_2026.pdf' }), gap(),
     ln('ELSEWHERE', 'head'), gap(),
     ln('► GitHub        github.com/antonelse', 'ext', { href: 'https://github.com/antonelse' }),
     ln('► Bandcamp      antonelse.bandcamp.com', 'ext', { href: 'https://antonelse.bandcamp.com/' }),

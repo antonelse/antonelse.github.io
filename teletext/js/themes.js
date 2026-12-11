@@ -117,7 +117,7 @@
       S.put(19, 21, 'All news ► 105', { f: c.num, href: '#p105' });
       S.hline(20, 0, 40, 12, { f: 4 });
       S.put(21, 1, U.trunc(d.now || 'LIVE: weather, air quality, quakes', 38), { f: c.link, href: '#p310' });
-      S.put(22, 1, 'CV ► PDF', { f: c.ext, href: 'antonio_giganti_cv_2026.pdf' });
+      S.put(22, 1, 'CV ► PDF', { f: c.ext, href: 'https://antonelse.github.io/antonio_giganti_cv_2026.pdf' });
       S.put(22, 12, 'MAIL ► antonelse@proton.me', { f: c.ext, href: 'mailto:antonelse@proton.me' });
     },
   };
