@@ -655,12 +655,11 @@
       ...linesSubs([
         ln('GIGANTEXT', 'head'), gap(),
         ...para('A portfolio laid out like teletext: every page has a three-digit number. Type it on the keypad or keyboard, follow the coloured keys at the bottom, or just click.', 'ink'), gap(),
-        ln('SCREEN', 'head'),
-        ln('► CRT scanlines on/off', 'link', { href: 'act:crt' }), gap(),
         ln('DATA', 'head'),
         ...para('Mixes and albums are refreshed automatically from Mixcloud, hearthis, SoundCloud, Rocket Radio and Bandcamp.', 'ink'), gap(),
         ln('KEYS', 'head'),
-        ln('0-9 type a page number', 'dim'),
+        ln('0-9 type a page number (keyboard)', 'dim'),
+        ln('or tap any line, or the coloured bar', 'dim'),
         ln('◄ ► turn the page: subpages first', 'dim'),
         ln('  (1/2 ►), then the page before or', 'dim'),
         ln('  after, as R and G. Or swipe.', 'dim'),
@@ -673,7 +672,7 @@
         ln('Y  one step up (list or section)', 'dim'),
         ln('C  INDEX, always on the right', 'dim'),
         ...para('Before and after are the neighbours in the menu; inside a list they are the items next to it.', 'dim'), gap(),
-        ln('H hold · X reveal · I index · K CRT', 'dim'),
+        ln('H hold · X reveal · I index', 'dim'),
       ]),
     ],
   });
@@ -683,7 +682,7 @@
       ...para('No cookies, no analytics, no accounts, no tracking. The font is served from this site.', 'ink'), gap(),
       ...para('Every page except 310, 320 and 340 loads nothing from other sites. Mixes, albums and the daily picks are saved on this site ahead of time, so no music service is contacted when you open them. Links to Mixcloud, Bandcamp and the rest open in a new tab and only then reach those services.', 'ink'), gap(),
       ...para('The live pages (310, 320, 340) ask a public service for data when you open them: Open-Meteo for weather and air, INGV for earthquakes. Those services see your IP address, as any website would. Page 330 is computed in your browser. "Use my location" on it asks your browser for your position, only when you press it: the position stays in this tab and is not sent or saved.', 'ink'), gap(),
-      ...para('Saved in your browser only: CRT on/off and a 10-minute copy of live data.', 'ink'),
+      ...para('Saved in your browser only: a 10-minute copy of live data.', 'ink'),
     ]),
   });
   reg(890, {

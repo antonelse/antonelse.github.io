@@ -62,6 +62,8 @@ ok(grid.length === 2 && grid[0] === 'https://a.bandcamp.com/album/alpha', 'bandc
 const rel = parseRelease('<script type="application/ld+json">{"@type":"MusicAlbum","name":"Alpha","datePublished":"26 Nov 2026 00:00:00 GMT","byArtist":{"name":"Me"}}</script><title>Alpha | Me</title>', 'https://a.bandcamp.com/album/alpha');
 ok(rel && /alpha/i.test(rel.t || ''), 'bandcamp release: title', rel);
 
+for (const f of ['icon-16.png', 'icon-32.png', 'icon-192.png']) ok(fs.existsSync(path.join(ROOT, f)) && /rel="(apple-touch-)?icon"[^>]*href="[^"]*"/.test(read('index.html')) && read('index.html').includes(f), `${f} exists and is linked`);
+
 /* the page head: description, social preview, image of the right size */
 const html = read('index.html');
 for (const k of ['og:title', 'og:description', 'og:image', 'og:url', 'twitter:card']) ok(new RegExp(`(property|name)="${k}"`).test(html), `index.html has ${k}`);

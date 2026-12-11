@@ -357,21 +357,17 @@
       case 'cancel': st.pending = ''; renderHeader(); break;
       case 'hold': TT.setHold(!st.hold); break;
       case 'reveal': TT.setReveal(!st.reveal); break;
-      case 'crt': TT.setCrt(!st.crt); break;
     }
   };
 
   TT.setHold = function (v) { st.hold = v; syncControls(); TT.render(); };
   TT.setReveal = function (v) { st.reveal = v; syncControls(); };
-  TT.setCrt = function (v) { st.crt = v; try { localStorage.setItem('tt.crt', v ? '1' : '0'); } catch (e) { /* ignore */ } syncControls(); };
 
   function syncControls() {
     const app = document.getElementById('app');
     if (app) app.dataset.theme = st.theme;
     const tv = document.getElementById('tv');
     if (tv) { tv.classList.toggle('crt', st.crt); tv.classList.toggle('reveal', st.reveal); }
-    const set = (id, v) => { const b = document.getElementById(id); if (b) b.setAttribute('aria-pressed', String(v)); };
-    set('btn-crt', st.crt); set('btn-hold', st.hold); set('btn-reveal', st.reveal);
   }
 
   /* ------------------------------------------------------------------ sizing */
@@ -411,10 +407,9 @@
 
   /* ------------------------------------------------------------------ boot */
   /* what the links with an act: address do (pages can add their own, e.g. TT.acts.geo) */
-  TT.acts = { crt: () => TT.setCrt(!st.crt), key: (v) => TT.key(v) };
+  TT.acts = { key: (v) => TT.key(v) };
 
   TT.start = function () {
-    try { st.crt = localStorage.getItem('tt.crt') !== '0'; } catch (e) { /* ignore */ }
 
     document.addEventListener('click', (e) => {
       const k = e.target.closest('[data-k]'); if (k) { TT.key(k.dataset.k); return; }
@@ -429,7 +424,7 @@
       if (!k && /^[0-9]$/.test(e.key)) k = e.key;
       if (!k && e.key.length === 1) {
         const l = e.key.toLowerCase();
-        if ('rgyc'.includes(l)) k = l; else if (l === 'i') k = 'index'; else if (l === 'h') k = 'hold'; else if (l === 'x') k = 'reveal'; else if (l === 'k') k = 'crt';
+        if ('rgyc'.includes(l)) k = l; else if (l === 'i') k = 'index'; else if (l === 'h') k = 'hold'; else if (l === 'x') k = 'reveal';
       }
       if (k) { TT.key(k); e.preventDefault(); }
     });

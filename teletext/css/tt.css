@@ -8,24 +8,6 @@ html, body { margin: 0; height: 100%; background: #000; color: #cfcfcf; font: 13
 .noscript { padding: 16px; color: #fff; background: #000; }
 .noscript a { color: #0ff; }
 
-/* ---- tool bar and remote (outside the TV) ---- */
-.bar, .remote { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 8px 12px; background: #101010; }
-.bar { border-bottom: 1px solid #262626; }
-.remote { border-top: 1px solid #262626; justify-content: center; }
-.lbl { color: #a0a0a0; font-size: 12px; letter-spacing: 1px; }
-.hint { color: #909090; font-size: 12px; margin-left: auto; }
-.seg, .grp { display: inline-flex; gap: 4px; flex-wrap: wrap; }
-.btn, .k { font: inherit; font-size: 12px; color: #e4e4e4; background: #1a1a1a; border: 1px solid #4a4a4a; border-radius: 3px; padding: 5px 9px; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; }
-.k { min-width: 34px; height: 34px; padding: 0 6px; }
-.btn:active, .k:active { background: #3a3a3a; }
-@media (hover: hover) { .btn:hover, .k:hover { border-color: #bbb; } }
-.btn:focus-visible, .k:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
-.btn[aria-pressed="true"] { background: #d8d8d8; color: #000; border-color: #d8d8d8; }
-.kw { padding: 0 10px; font-size: 11px; letter-spacing: .5px; }
-.kc { color: #000; border-color: transparent; font-weight: 700; }
-.kc.r { background: #f33; } .kc.g { background: #3d3; } .kc.y { background: #ee3; } .kc.c { background: #3ee; }
-.remote .k[aria-pressed="true"] { background: #d8d8d8; color: #000; }
-
 /* ---- stage + TV ---- */
 .stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 10px; overflow: hidden; }
 .tv { position: relative; flex: none; overflow: hidden; background: var(--c0); }
@@ -68,36 +50,10 @@ a.g:focus-visible { filter: invert(1); outline: none; }
 
 /* ---- small screens ---- */
 .stage { padding: 8px; }
-@media (pointer: coarse) { .k { height: 44px; min-width: 40px; } .btn { padding: 10px 14px; font-size: 13px; } }
-
-/* phone held upright: the remote becomes a 3-row pad with big keys, the page gets the full width */
-@media (max-width: 640px) {
-  .hint { display: none; }
-  .bar { padding: 6px 10px; }
-  .stage { padding: 4px 2px; }
-  .remote { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; padding: 8px 8px 10px; }
-  .remote .grp { display: grid; gap: 6px; flex-wrap: nowrap; }
-  .remote .g-num { grid-column: 1 / -1; grid-template-columns: repeat(10, 1fr); }
-  .remote .g-col, .remote .g-nav { grid-template-columns: repeat(4, 1fr); }
-  .remote .g-fn { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; }
-  .remote .k { min-width: 0; width: 100%; padding: 0; height: 44px; }
-  .remote .kw { font-size: 12px; }
-}
-
-/* phone held sideways: the pad moves to a column on the right so the page can use the whole height */
-@media (orientation: landscape) and (max-height: 520px) {
-  .app { display: grid; grid-template-columns: minmax(0, 1fr) 196px; grid-template-rows: auto minmax(0, 1fr); }
-  .bar { grid-column: 1; grid-row: 1; padding: 4px 10px; }
-  .hint { display: none; }
-  .stage { grid-column: 1; grid-row: 2; padding: 2px 6px 4px; }
-  .remote { grid-column: 2; grid-row: 1 / 3; display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: 6px; padding: 6px 8px; border-top: 0; border-left: 1px solid #262626; overflow-y: auto; }
-  .remote .grp { display: grid; gap: 5px; flex-wrap: nowrap; }
-  .remote .g-num { grid-template-columns: repeat(3, 1fr); }
-  .remote .g-col, .remote .g-nav { grid-template-columns: repeat(4, 1fr); }
-  .remote .g-fn { grid-template-columns: 1fr 1fr; }
-  .remote .k { min-width: 0; width: 100%; padding: 0; height: 34px; }
-  .remote .g-num .k:last-child { grid-column: 2; }
-}
+/* phone held upright: the page gets the full width */
+@media (max-width: 640px) { .stage { padding: 4px 2px; } }
+/* phone held sideways: the page uses the whole height */
+@media (orientation: landscape) and (max-height: 520px) { .stage { padding: 2px 6px; } }
 
 /* closedown (page 999): the tube switches off, and back on */
 .tv.off { animation: crtoff .9s cubic-bezier(.5, 0, .9, .6) forwards; }

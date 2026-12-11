@@ -20,19 +20,13 @@
 <meta name="twitter:title" content="GIGANTEXT · Antonio Giganti, teletext edition">
 <meta name="twitter:description" content="Work, radio mixes and albums, daily picks and live weather, as a teletext service.">
 <meta name="twitter:image" content="https://antonelse.github.io/teletext/preview.png">
+<link rel="icon" type="image/png" sizes="16x16" href="icon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
 <link rel="stylesheet" href="css/tt.css">
 </head>
 <body>
 <div class="app" id="app" data-theme="classic">
-  <header class="bar">
-    <span class="lbl">GIGANTEXT</span>
-    <span class="seg">
-      <button class="btn" type="button" id="btn-crt" aria-pressed="true" data-k="crt" title="Scanlines (K)">CRT</button>
-      <button class="btn" type="button" id="btn-hold" aria-pressed="false" data-k="hold" title="Stop the subpage carousel (H)">HOLD</button>
-    </span>
-    <span class="hint">type a page number: 100 index · 230 radio &amp; mixes · 310 weather</span>
-  </header>
-
   <main class="stage" id="stage">
     <div class="tv crt" id="tv">
       <div class="screen" id="screen" aria-label="Teletext page"></div>
@@ -40,26 +34,6 @@
     </div>
   </main>
 
-  <nav class="remote" aria-label="Remote control">
-    <span class="grp g-num">
-      <button class="k" type="button" data-k="1">1</button><button class="k" type="button" data-k="2">2</button><button class="k" type="button" data-k="3">3</button>
-      <button class="k" type="button" data-k="4">4</button><button class="k" type="button" data-k="5">5</button><button class="k" type="button" data-k="6">6</button>
-      <button class="k" type="button" data-k="7">7</button><button class="k" type="button" data-k="8">8</button><button class="k" type="button" data-k="9">9</button>
-      <button class="k" type="button" data-k="0">0</button>
-    </span>
-    <span class="grp g-col">
-      <button class="k kc r" type="button" data-k="r" aria-label="Red">R</button><button class="k kc g" type="button" data-k="g" aria-label="Green">G</button>
-      <button class="k kc y" type="button" data-k="y" aria-label="Yellow">Y</button><button class="k kc c" type="button" data-k="c" aria-label="Cyan">C</button>
-    </span>
-    <span class="grp g-nav">
-      <button class="k" type="button" data-k="up" aria-label="Up one level">▲</button><button class="k" type="button" data-k="down" aria-label="Down: first item of the list">▼</button>
-      <button class="k" type="button" data-k="left" aria-label="Previous subpage or page">◄</button><button class="k" type="button" data-k="right" aria-label="Next subpage or page">►</button>
-    </span>
-    <span class="grp g-fn">
-      <button class="k kw" type="button" data-k="index">INDEX</button>
-      <button class="k kw" type="button" id="btn-reveal" data-k="reveal" aria-pressed="false">REVEAL</button>
-    </span>
-  </nav>
 </div>
 <div class="sr" id="sr-status" role="status" aria-live="polite"></div>
 <noscript>

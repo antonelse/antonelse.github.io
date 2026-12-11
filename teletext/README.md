@@ -1,6 +1,6 @@
 # GIGANTEXT
 
-A portfolio laid out as a teletext service (page numbers, coloured fastext keys, Mode 7 font, CRT overlay).
+A portfolio laid out as a teletext service (page numbers, coloured fastext keys, Mode 7 font, always-on CRT overlay; no toolbar and no on-screen remote: keyboard, taps and swipes).
 Plain HTML + JavaScript, no build step, no dependencies. Open `index.html` through any static server, e.g. `python3 -m http.server`.
 
 ## Pages
@@ -83,6 +83,19 @@ warning shows up on the run. Things to know:
   `README.txt` there), then commit. Everything in that folder is merged into the pool and never dropped; run it again when the
   lists have grown. It reads only what the page shows you and sends nothing anywhere. It has been run against hand-made copies of
   the two pages, not the live ones: if a site changes its markup it says so and exports nothing.
+
+### Checklist: keeping Bandcamp and the daily picks fed (what to do by hand)
+The Action cannot read Bandcamp: on the first run it answered with a bot-check page. The script never tries to get around it; it keeps
+the previous data and prints a warning. So Bandcamp is fed by hand, in the easiest way that works:
+1. **Daily picks, from a phone (about 20 seconds per album).** In the Bandcamp app: Share → Copy link. Open `teletext/data/import/links.txt` on
+   github.com (or the GitHub app), paste the link on a new line, commit. Start the line with `collection ` if you own the album, otherwise it
+   counts as wishlist. Do the same with SoundCloud track links for mixes. The next Action run (daily at 05:23 UTC, or Actions → "Sync teletext
+   data" → Run workflow) looks up title and artist and adds them to the pool.
+2. **A new release of yours (page 235 and the news).** Bandcamp is not read, so add it in `data/manual.json`. The albums already listed stay.
+3. **Bulk, now and then.** Run `tools/export-from-page.js` in the console on your Bandcamp collection, wishlist and SoundCloud likes pages
+   (logged in), save the downloaded `.json` in `data/import/`, commit.
+4. **If a run shows warnings** ("bot-check page"): nothing is lost, the old data stays. Run it again later, Bandcamp answers only some of the time.
+
 - Set `CFG.bandcampFan` / `CFG.soundcloudLikes` in `scripts/sync-picks.mjs`, or `CFG.soundcloud` in `scripts/sync-library.mjs`, to `null` to leave a source out.
 - The weather places live in `js/live.js` (`CITIES`); the snapshot script reads them from there.
 
@@ -134,7 +147,7 @@ has no hover effect and looks like plain lettering), typing 9 9 9, or pressing R
   (it is a screenshot of the index). The tags hold the final address, `https://antonelse.github.io/teletext/`: change it if the site lives elsewhere.
 
 ## Phones and tablets
-The page is always 40 columns by 25 rows. On a phone held upright it fills the full width and the rows are stretched (up to 2x, 1.45x on tablets) so the letters are taller and easier to read; the remote becomes a 3-row pad with big keys. Held sideways, the pad moves to a column on the right. Swipe left or right on the page to turn it (the ◄ ► keys); tap any row that is a link.
+The page is always 40 columns by 25 rows. On a phone held upright it fills the full width and the rows are stretched (up to 2x, 1.45x on tablets) so the letters are taller and easier to read; held sideways it uses the whole height. There is no toolbar and no on-screen keypad: type page numbers on a keyboard, tap any line or the coloured bar, swipe left/right to turn the page. Swipe left or right on the page to turn it (the ◄ ► keys); tap any row that is a link.
 
 ## Templates
 Only CLASSIC ships. The C64 and LCD templates tried during design are kept in `archive/templates-c64-lcd/`.
