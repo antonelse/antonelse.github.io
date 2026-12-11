@@ -1,0 +1,10 @@
+{
+  "_help": "Hand-written additions and corrections, merged by the scripts in scripts/. mixes: extra entries {d:'YYYY-MM-DD' or 'YYYY-MM' or 'YYYY', t:title, p:'MC|HT|SC|RR|..', u:url, scId: optional SoundCloud track id so the missing-link warning stops}. dates: {url:'YYYY-MM-DD' or 'YYYY-MM'} to fix the date of any mix or album. hide: [url,...] to drop an entry from the lists and from the picks. picks: extra entries for the daily-picks page: albums [{a:artist, t:title, u:url, src:'wishlist'|'collection', d:'YYYY-MM-DD' optional}], mixes [{a:artist, t:title, u:url}].",
+  "mixes": [],
+  "picks": {
+    "albums": [],
+    "mixes": []
+  },
+  "hide": [],
+  "dates": {}
+}

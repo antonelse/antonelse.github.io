@@ -1,0 +1,26 @@
+name: Test teletext
+
+# Opens the site in a real browser and checks every page, the keys, the swipes, the hidden page and the phone layout (tests/smoke.mjs),
+# plus the data checks (tests/data.mjs). Copy to .github/workflows/test-teletext.yml at the repository root.
+on:
+  push:
+    branches: [main]
+    paths: ['teletext/**']
+  pull_request:
+    paths: ['teletext/**']
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: teletext
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tests/data.mjs
+      - run: npm i --no-save playwright && npx playwright install --with-deps chromium
+      - run: node tests/smoke.mjs

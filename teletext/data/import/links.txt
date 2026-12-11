@@ -1,0 +1,9 @@
+# Daily picks, no export needed: paste links here, one per line, then commit.
+#   - a Bandcamp album or track link  = an album pick   (start the line with "collection" if you own it; otherwise it counts as wishlist)
+#   - a SoundCloud track link         = a mix pick      (playlists and profiles are skipped)
+# On a phone: in the Bandcamp or SoundCloud app use Share > Copy link, then paste it here (the GitHub app or github.com can edit this file).
+# Titles and artists are looked up by the daily Action and remembered. Lines starting with # are ignored.
+#
+# https://some-label.bandcamp.com/album/some-album
+# collection https://some-artist.bandcamp.com/album/another-one
+# https://soundcloud.com/some-dj/some-mix

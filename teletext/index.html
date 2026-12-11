@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>GIGANTEXT · Antonio Giganti, teletext edition</title>
+<meta name="claude:search" content="A personal portfolio laid out as a teletext service in the style of an old broadcast information page: every page has a three-digit number, a coloured fastext bar sits at the bottom and lists run newest first. Browse a latest-news page, radio mixes and albums with a direct link to each, projects, papers, a daily album-and-mix pick and live pages for weather, air quality, sun and moon and earthquakes. Black screen, eight colours, mosaic lettering and an optional CRT scanline look. Other names: Ceefax-style site, Videotext, retro TV.">
+<meta name="description" content="Antonio Giganti, AI &amp; Audio Engineer: portfolio, radio mixes and albums as a teletext service, with live weather and air quality.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GIGANTEXT">
+<meta property="og:title" content="GIGANTEXT · Antonio Giganti, teletext edition">
+<meta property="og:description" content="AI &amp; Audio Engineer: work, radio mixes and albums, daily picks and live weather, as a teletext service. Type a page number.">
+<meta property="og:url" content="https://antonelse.github.io/teletext/">
+<meta property="og:image" content="https://antonelse.github.io/teletext/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The index page of GIGANTEXT: the name in block letters on a black screen, with the menu of pages in yellow and white.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="GIGANTEXT · Antonio Giganti, teletext edition">
+<meta name="twitter:description" content="Work, radio mixes and albums, daily picks and live weather, as a teletext service.">
+<meta name="twitter:image" content="https://antonelse.github.io/teletext/preview.png">
+<link rel="stylesheet" href="css/tt.css">
+</head>
+<body>
+<div class="app" id="app" data-theme="classic">
+  <header class="bar">
+    <span class="lbl">GIGANTEXT</span>
+    <span class="seg">
+      <button class="btn" type="button" id="btn-crt" aria-pressed="true" data-k="crt" title="Scanlines (K)">CRT</button>
+      <button class="btn" type="button" id="btn-hold" aria-pressed="false" data-k="hold" title="Stop the subpage carousel (H)">HOLD</button>
+    </span>
+    <span class="hint">type a page number: 100 index · 230 radio &amp; mixes · 310 weather</span>
+  </header>
+
+  <main class="stage" id="stage">
+    <div class="tv crt" id="tv">
+      <div class="screen" id="screen" aria-label="Teletext page"></div>
+      <div class="glass" aria-hidden="true"></div>
+    </div>
+  </main>
+
+  <nav class="remote" aria-label="Remote control">
+    <span class="grp g-num">
+      <button class="k" type="button" data-k="1">1</button><button class="k" type="button" data-k="2">2</button><button class="k" type="button" data-k="3">3</button>
+      <button class="k" type="button" data-k="4">4</button><button class="k" type="button" data-k="5">5</button><button class="k" type="button" data-k="6">6</button>
+      <button class="k" type="button" data-k="7">7</button><button class="k" type="button" data-k="8">8</button><button class="k" type="button" data-k="9">9</button>
+      <button class="k" type="button" data-k="0">0</button>
+    </span>
+    <span class="grp g-col">
+      <button class="k kc r" type="button" data-k="r" aria-label="Red">R</button><button class="k kc g" type="button" data-k="g" aria-label="Green">G</button>
+      <button class="k kc y" type="button" data-k="y" aria-label="Yellow">Y</button><button class="k kc c" type="button" data-k="c" aria-label="Cyan">C</button>
+    </span>
+    <span class="grp g-nav">
+      <button class="k" type="button" data-k="up" aria-label="Up one level">▲</button><button class="k" type="button" data-k="down" aria-label="Down: first item of the list">▼</button>
+      <button class="k" type="button" data-k="left" aria-label="Previous subpage or page">◄</button><button class="k" type="button" data-k="right" aria-label="Next subpage or page">►</button>
+    </span>
+    <span class="grp g-fn">
+      <button class="k kw" type="button" data-k="index">INDEX</button>
+      <button class="k kw" type="button" id="btn-reveal" data-k="reveal" aria-pressed="false">REVEAL</button>
+    </span>
+  </nav>
+</div>
+<div class="sr" id="sr-status" role="status" aria-live="polite"></div>
+<noscript>
+  <div class="noscript">
+    <p><strong>Antonio Giganti</strong> — AI &amp; Audio Engineer, Milan.</p>
+    <p>This site is a teletext-style service and needs JavaScript. Meanwhile:
+      <a href="mailto:antonelse@proton.me">antonelse@proton.me</a> ·
+      <a href="antonio_giganti_cv_2026.pdf">CV (PDF)</a> ·
+      <a href="https://github.com/antonelse">GitHub</a> ·
+      <a href="https://antonelse.bandcamp.com/">Bandcamp</a> ·
+      <a href="https://www.mixcloud.com/antonelse/">Mixcloud</a> ·
+      <a href="https://soundcloud.com/antonelse">SoundCloud</a></p>
+  </div>
+</noscript>
+
+<script src="data/site-data.js"></script>
+<script src="data/library.js"></script>
+<script src="data/picks.js"></script>
+<script src="data/snapshot.js"></script>
+<script src="data/photo.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/themes.js"></script>
+<script src="js/photo.js"></script>
+<script src="js/live.js"></script>
+<script src="js/pages.js"></script>
+<script src="js/closedown.js"></script>
+<script>TT.start();</script>
+</body>
+</html>

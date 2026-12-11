@@ -1,0 +1,62 @@
+name: Sync teletext data
+
+# For a teletext project that lives in the folder `teletext/` of the portfolio repository (served at /teletext/).
+# Copy this file to .github/workflows/sync-teletext.yml at the repository root.
+#
+# Keeps up to date: teletext/data/site-data.js (read from this repo's own index.html), library.* (mixes and albums),
+# picks.* (pool of the daily picks) and snapshot.js (offline copy of the live pages), and commits the result.
+# Runs every day, when index.html changes, and on demand from the Actions tab ("Run workflow").
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['index.html']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-teletext
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: teletext
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # each step may fail on its own (a site that is down) without stopping the others; the warning shows on the run
+      - name: Site content
+        continue-on-error: true
+        run: node scripts/sync-site-data.mjs
+      - name: Mixes and albums
+        continue-on-error: true
+        run: node scripts/sync-library.mjs
+      - name: Daily picks pool
+        continue-on-error: true
+        run: node scripts/sync-picks.mjs
+      - name: Live-data snapshot (only if older than 6 days)
+        continue-on-error: true
+        run: node scripts/sync-snapshot.mjs
+      # the data must still be sound before it is committed (shape of the lists, links, parsers): a failure here stops the commit
+      - name: Check the data
+        run: node tests/data.mjs
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/site-data.js data/photo.js data/library.js data/library.json data/picks.js data/picks.json data/snapshot.js
+          if git diff --cached --quiet; then
+            echo "Nothing new."
+          else
+            git commit -m "chore(teletext): sync site content, mixes, albums, picks and snapshot"
+            git pull --rebase
+            git push
+          fi
